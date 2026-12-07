@@ -29,7 +29,6 @@ export default async function PrintPage({ params }) {
               <div key={s.id} className={`sig-cell sig-c${i % 5}`}>
                 <b>{s.role}</b>
                 <div style={{ textAlign: 'center' }}>{s.signer_name}</div>
-                {s.status === 'signed' && s.signature && <img src={s.signature} alt={D('Signature de', 'Signature of') + ' ' + s.signer_name} />}
                 <div style={{ textAlign: 'center', margin: '8px 0' }}><span className={`badge b-${s.status === 'signed' ? 'success' : s.status === 'refused' ? 'error' : 'muted'}`}>{s.status === 'signed' ? D('✓ Signé', '✓ Signed') : s.status === 'refused' ? D('Refusé', 'Refused') : D('En attente', 'Waiting')}</span></div>
                 <div className="small muted" style={{ textAlign: 'center' }}>{s.decided_at && `${s.decided_at.slice(0, 10).split('-').reverse().join('/')} ${s.decided_at.slice(11, 16)}`}</div>
                 {Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => <div key={k} className="small" style={{ textAlign: 'center' }}>{labelOf(k)} : {v === true || v === 'oui' ? D('oui', 'yes') : v === false || v === 'non' ? D('non', 'no') : String(v)}</div>)}
