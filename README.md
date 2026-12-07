@@ -8,7 +8,9 @@ Prérequis : **Node.js 22.5+** (SQLite intégré à Node).
 npm install
 npm run dev        # http://localhost:3000
 ```
-Dans le terminal de l’hôte, générer le mot de passe du premier administrateur :
+**Démo :** tous les comptes (employés et `hr@gmail.com`) se connectent avec le mot de passe commun `12345` (variable `DEMO_PASSWORD` ; `DEMO_PASSWORD=` vide pour une vraie installation). Au premier démarrage, les mots de passe générés auparavant sont remplacés une fois par ce mot de passe commun.
+
+Installation réelle : dans le terminal de l’hôte, définir le mot de passe d’un compte (`--random` pour en générer un, `--stdin` pour le saisir) :
 ```
 node scripts/account.mjs franck.fangueiro@example.com
 ```
@@ -34,7 +36,7 @@ La réponse du modèle est contrôlée avant d'être proposée : types inconnus 
 4. **Employés** : remplacer les adresses fictives par de vraies adresses (ou des boîtes jetables) si besoin — jamais déduites du Word.
 5. En **Franck FANGUEIRO** (RH) → **Dossiers › Nouveau** → remplir, soumettre. Seuls les RH/admins créent des modèles et lancent des processus ; un signataire ne voit le document qu’à partir de son invitation (ou s’il l’a créé). Filtres *Tous / En cours / Signés* ; les signatures sont affichées sous forme de statuts, sans image.
 6. Franck valide (ou refuse) → gel de la version + empreinte SHA-256 → invitation du 1er signataire.
-7. Chaque signataire signe via son lien e-mail personnel en dessinant sa signature puis en cliquant sur « Signer ». Une signature enregistrée déclenche l’invitation suivante. Une même personne désignée pour deux rôles reçoit deux invitations et décide séparément pour chaque étape. La signature depuis l’application utilise le dessin et le mot de passe définis dans **Ma signature**. Un refus (commentaire facultatif) arrête le circuit, archive la version comme échouée avec le commentaire, et le dossier revient au RH en brouillon pour une nouvelle version.
+7. Chaque signataire signe via son lien e-mail personnel en dessinant sa signature puis en cliquant sur « Signer ». Une signature enregistrée déclenche l’invitation suivante. Une même personne désignée pour deux rôles reçoit deux invitations et décide séparément pour chaque étape. La signature depuis l’application utilise le dessin et le mot de passe définis dans **Ma signature**. Un refus (commentaire obligatoire) arrête le circuit, archive la version comme échouée avec le commentaire, et le dossier revient au RH en brouillon pour une nouvelle version.
 8. Dossier terminé → **Exporter en PDF**.
 
 Pour repartir de zéro (nouveaux comptes, aucun dossier) : arrêter l'application et supprimer `data/stelogy.db*`.

@@ -5,7 +5,8 @@ import { tx } from '../lib/db.js';
 const hrLogin = 'hr@gmail.com';
 const target = process.argv[2]?.trim();
 const provided = process.argv.includes('--stdin');
-const password = provided ? readFileSync(0, 'utf8').replace(/\r?\n$/, '') : randomBytes(21).toString('base64url');
+// Sans --stdin : mot de passe de démo commun (DEMO_PASSWORD, 12345 par défaut) ; --random pour en générer un.
+const password = provided ? readFileSync(0, 'utf8').replace(/\r?\n$/, '') : process.argv.includes('--random') ? randomBytes(21).toString('base64url') : (process.env.DEMO_PASSWORD || '12345');
 if (!target || !password || password.length > 256) throw Error('Provide an email or --hr and a valid password.');
 const salt = randomBytes(16).toString('hex');
 const hash = salt + ':' + scryptSync(password, salt, 32).toString('hex');
