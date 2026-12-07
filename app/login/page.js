@@ -1,22 +1,18 @@
-import { listUsers } from '@/lib/db';
 import { login } from '@/lib/actions';
 import { getL } from '@/lib/session';
-export default async function Login() {
+export default async function Login({ searchParams }) {
   const { L } = await getL();
-  const users = listUsers();
+  const invalid = (await searchParams).invalid;
   return (
     <div style={{ maxWidth: 520, margin: '60px auto' }}>
       <div className="logo" style={{ fontSize: 34 }}>S<span style={{ color: 'var(--accent-t)' }}>t</span>elogy</div>
-      <p className="sub">{L('Espace RH', 'HR Workspace')} — {L('démo : choisissez un utilisateur (pas d’authentification réelle).', 'demo: pick a user (no real authentication).')}</p>
-      {users.map((u) => (
-        <form key={u.id} action={login}>
-          <input type="hidden" name="uid" value={u.id} />
-          <button className="row" style={{ width: '100%', cursor: 'pointer', font: 'inherit' }}>
-            <span><b>{u.name}</b> <span className="muted">— {u.title}</span></span>
-            {u.role === 'admin' && <span className="badge b-info">{L('Admin RH', 'HR Admin')}</span>}
-          </button>
-        </form>
-      ))}
+      <h1>{L('Connexion', 'Sign in')}</h1>
+      <form action={login}>
+        <label className="f">{L('Identifiant ou e-mail', 'Username or email')}<input required type="text" name="login" autoCapitalize="none" autoComplete="username" /></label>
+        <label className="f">{L('Mot de passe du compte', 'Account password')}<input required type="password" name="password" autoComplete="current-password" /></label>
+        {invalid && <p role="alert">{L('Connexion impossible. Vérifiez vos identifiants ou réessayez plus tard.', 'Sign-in failed. Check your credentials or try later.')}</p>}
+        <button className="btn">{L('Se connecter', 'Sign in')}</button>
+      </form>
     </div>
   );
 }

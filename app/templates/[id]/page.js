@@ -17,6 +17,7 @@ export default async function TemplatePage({ params }) {
       <div className="crumb">Workspace / {L('Modèles', 'Templates')} / {t.code} — {t.def.title} v{t.version}</div>
       <h1>{t.def.title}</h1>
       <p className="sub">Source : {t.def.source} — {L('état', 'status')} : {t.status === 'draft' ? L('brouillon', 'draft') : t.status === 'published' ? L('publié', 'published') : L('archivé', 'archived')}</p>
+      {t.source_id && <p><a href={`/api/templates/${t.id}/source`}>{L('Télécharger le Word original', 'Download original Word document')}</a></p>}
       {t.status !== 'archived' && manager.role === 'admin' && (
         <form action={deleteTemplate} style={{ marginBottom: 12 }}>
           <input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value="1" />

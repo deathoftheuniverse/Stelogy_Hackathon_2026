@@ -10,7 +10,7 @@ export default async function Outbox() {
     <>
       <div className="crumb">Workspace / {t('outbox')}</div>
       <h1>{t('outbox')}</h1>
-      <p className="sub">{L('Notifications envoyées. Sans SMTP configuré, elles passent par une boîte de test Ethereal (lien « aperçu »).', 'Notifications sent. Without SMTP configured, they go through an Ethereal test mailbox (“preview” link).')}</p>
+      <p className="sub">{L('État des notifications envoyées via le serveur SMTP configuré.', 'Delivery status for notifications sent through the configured SMTP server.')}</p>
       {rows.length === 0 && <p className="muted">{t('none')}</p>}
       {rows.map((m) => (
         <details key={m.id} className="card">

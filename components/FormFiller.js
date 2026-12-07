@@ -2,13 +2,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FieldInput from './FieldInput';
-import { matches, validate } from '@/lib/formlogic';
+import { matches, templateDefaults, validate } from '@/lib/formlogic';
 import { saveDossier } from '@/lib/actions';
 import DocHead from './DocHead';
 
 export default function FormFiller({ def, templateId, dossierId, initial = {}, initialAssignees = {}, users = [], preview, labels, lang = 'fr', flags = {} }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
-  const [data, setData] = useState(initial);
+  const [data, setData] = useState(() => dossierId ? initial : { ...templateDefaults(def), ...initial });
   const [assignees, setAssignees] = useState(initialAssignees);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
