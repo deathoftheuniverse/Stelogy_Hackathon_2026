@@ -1,5 +1,5 @@
 import './globals.css';
-import { currentUser, getT, getTheme } from '@/lib/session';
+import { canCreateProcesses, currentUser, getT, getTheme } from '@/lib/session';
 import { logout, setLang, setTheme } from '@/lib/actions';
 import Nav from '@/components/Nav';
 
@@ -12,7 +12,7 @@ export default async function RootLayout({ children }) {
   const theme = await getTheme();
   const items = [
     ['/', t('dashboard'), '▦'], ['/dossiers', t('documents'), '❐'],
-    ...(u?.role === 'admin' ? [['/templates', t('templates'), '▤']] : []),
+    ...(canCreateProcesses(u) ? [['/templates', t('templates'), '▤']] : []),
     ['/signatures', t('signatures'), '✍'],
     ...(u?.role === 'admin' ? [['/employees', t('employees'), '☺'], ['/outbox', t('outbox'), '✉'], ['/settings', t('settings'), '⚙']] : []),
   ];

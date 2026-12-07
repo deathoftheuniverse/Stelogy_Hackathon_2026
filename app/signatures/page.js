@@ -8,8 +8,8 @@ export default async function Signatures() {
     <>
       <div className="crumb">Workspace / {t('signatures')}</div>
       <h1>{t('signatures')}</h1>
-      <p className="sub">{L('Dessinez votre signature une fois ; elle sera apposée sur les documents après saisie de votre mot de passe.', 'Draw your signature once; it will be applied to documents after you enter your password.')}</p>
-      <SignaturePad lang={lang} current={u.signature} />
+      <p className="sub">{L('Dessinez votre signature une fois ; votre mot de passe confirmera vos signatures dans l’application.', 'Draw your signature once; your password will confirm signatures in the app.')}</p>
+      <SignaturePad lang={lang} current={!!u.signature} />
     </>
   );
 }

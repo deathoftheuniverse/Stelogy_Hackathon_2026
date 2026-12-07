@@ -18,7 +18,7 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
     const r = await decideStep({ stepId: step.id, token, password: pw, decision, decisionData: dec, reason });
     setBusy(false);
     if (r.error) setMsg({ error: r.error });
-    else { setMsg({ ok: decision === 'sign' ? L('Signature enregistrée. Merci !', 'Signature recorded. Thank you!') : L('Refus enregistré.', 'Refusal recorded.') }); if (!token) router.refresh(); }
+    else { setMsg({ ok: decision === 'sign' ? L('Signature enregistrée. Merci !', 'Signature recorded. Thank you!') : L('Refus enregistré.', 'Refusal recorded.') }); if (!token) router.replace('/dossiers'); }
   }
   if (msg?.ok) return <div className="card" style={{ borderColor: 'var(--success)' }}><b>{msg.ok}</b></div>;
   return (

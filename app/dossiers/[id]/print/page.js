@@ -27,7 +27,7 @@ export default async function PrintPage({ params }) {
               <div key={s.id} className={`sig-cell sig-c${i % 5}`}>
                 <b>{s.role}</b>
                 <div style={{ textAlign: 'center' }}>{s.signer_name}</div>
-                {s.signature && <img src={s.signature} alt="" />}
+                {s.status === 'signed' && <div style={{ textAlign: 'center' }}>{L('Signé', 'Signed')}</div>}
                 <div className="small muted" style={{ textAlign: 'center' }}>{s.decided_at?.slice(0, 16).replace('T', ' ')}</div>
                 {Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => <div key={k} className="small" style={{ textAlign: 'center' }}>{labelOf(k)} : {v === true || v === 'oui' ? L('oui', 'yes') : v === false || v === 'non' ? L('non', 'no') : String(v)}</div>)}
               </div>

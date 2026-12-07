@@ -17,7 +17,7 @@ export default async function Employees() {
             <input type="text" name="name" defaultValue={u.name} />
             <input type="email" name="email" defaultValue={u.email || ''} placeholder={L('e-mail manquant', 'missing e-mail')} style={!u.email ? { borderColor: 'var(--warning)' } : {}} />
             <input type="text" name="title" defaultValue={u.title || ''} />
-            <select name="role" defaultValue={u.role}><option value="user">{L('Utilisateur', 'User')}</option><option value="admin">{L('Admin RH', 'HR Admin')}</option></select>
+            <select name="role" defaultValue={u.role}><option value="user">{L('Utilisateur', 'User')}</option><option value="hr">{L('RH', 'HR')}</option><option value="admin">{L('Admin RH', 'HR Admin')}</option></select>
             <button className="btn ghost">✓</button>
           </form>
         ))}

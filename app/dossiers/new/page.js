@@ -1,4 +1,4 @@
-import { requireUser, getT } from '@/lib/session';
+import { requireProcessManager, getT } from '@/lib/session';
 import { publishedTemplates } from '@/lib/templates';
 import { getTemplate, listUsers } from '@/lib/db';
 import FormFiller from '@/components/FormFiller';
@@ -7,7 +7,7 @@ import { modelReady } from '@/lib/llm';
 import { seedReferenceTemplates } from '@/lib/fill';
 
 export default async function NewDossier({ searchParams }) {
-  await requireUser();
+  await requireProcessManager();
   seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);

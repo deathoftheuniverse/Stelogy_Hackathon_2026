@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
-import { requireAdmin, getL } from '@/lib/session';
+import { requireProcessManager, getL } from '@/lib/session';
 import { getTemplate, listUsers } from '@/lib/db';
 import TemplateEditor from '@/components/TemplateEditor';
 import ConfirmButton from '@/components/ConfirmButton';
 import { deleteTemplate } from '@/lib/actions';
 
 export default async function TemplatePage({ params }) {
-  await requireAdmin();
+  const manager = await requireProcessManager();
   const { lang, L } = await getL();
   const { id } = await params;
   const t = getTemplate(Number(id));
@@ -17,7 +17,7 @@ export default async function TemplatePage({ params }) {
       <div className="crumb">Workspace / {L('Modèles', 'Templates')} / {t.code} — {t.def.title} v{t.version}</div>
       <h1>{t.def.title}</h1>
       <p className="sub">Source : {t.def.source} — {L('état', 'status')} : {t.status === 'draft' ? L('brouillon', 'draft') : t.status === 'published' ? L('publié', 'published') : L('archivé', 'archived')}</p>
-      {t.status !== 'archived' && (
+      {t.status !== 'archived' && manager.role === 'admin' && (
         <form action={deleteTemplate} style={{ marginBottom: 12 }}>
           <input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value="1" />
           <ConfirmButton message={t.status === 'draft' ? L('Supprimer définitivement ce brouillon ?', 'Delete this draft permanently?') : L('Archiver ce modèle ? Il ne sera plus proposé pour de nouveaux dossiers.', 'Archive this template? It will no longer be offered for new requests.')}>

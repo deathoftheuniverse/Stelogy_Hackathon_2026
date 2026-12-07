@@ -19,11 +19,11 @@ export default function SignaturePad({ current, lang = 'fr' }) {
   async function save() {
     const dataUrl = ref.current.toDataURL('image/png');
     const r = await saveSignature({ dataUrl, password: pw });
-    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: L('Signature enregistrée.', 'Signature saved.') }); setSaved(dataUrl); setPw(''); }
+    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: L('Signature enregistrée.', 'Signature saved.') }); setSaved(true); clear(); setPw(''); }
   }
   return (
     <div className="card">
-      {saved && <><h2>{L('Signature actuelle', 'Current signature')}</h2><img className="sigimg" style={{ height: 90 }} src={saved} alt="signature" /></>}
+      {saved && <p>{L('Signature enregistrée', 'Signature saved')}</p>}
       <h2 style={{ marginTop: 18 }}>{saved ? L('Remplacer ma signature', 'Replace my signature') : L('Dessiner ma signature', 'Draw my signature')}</h2>
       <canvas ref={ref} className="pad" width={500} height={180} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
       <div><button className="btn ghost small" onClick={clear}>{L('Effacer', 'Clear')}</button></div>

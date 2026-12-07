@@ -34,7 +34,7 @@ export default async function DossierPage({ params }) {
   const frozenRaw = db().prepare('SELECT frozen, frozen_hash FROM dossiers WHERE id = ?').get(d.id);
   const frozenOk = !frozenRaw.frozen || sha256(frozenRaw.frozen) === frozenRaw.frozen_hash;
   const validator = getUser(tpl.def.workflow.validator.userId);
-  const editable = canEditDossier(d, u);
+  const editable = (u.role === 'hr' || u.role === 'admin') && canEditDossier(d, u);
   const lastFail = attempts[0];
   const myStep = steps.find((s) => s.status === 'invited' && s.user_id === u.id);
   const users = listUsers().map(({ id, name, email, title }) => ({ id, name, email, title }));
@@ -94,7 +94,7 @@ export default async function DossierPage({ params }) {
             {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
               <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
                 <span>{s.ord}. {s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
-                  {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
+                </span>
                 <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
                   {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
