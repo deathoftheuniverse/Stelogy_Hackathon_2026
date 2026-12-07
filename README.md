@@ -8,7 +8,15 @@ Prérequis : **Node.js 22.5+** (SQLite intégré à Node).
 npm install
 npm run dev        # http://localhost:3000
 ```
-Optionnel : copier `.env.example` en `.env.local` (clés d'IA, SMTP).
+Dans le terminal de l’hôte, générer le mot de passe du premier administrateur :
+```
+node scripts/account.mjs franck.fangueiro@example.com
+```
+La commande initialise la base si nécessaire et affiche le mot de passe une fois. Utiliser l’adresse réelle du compte si elle a déjà été modifiée. Pour activer un autre compte ou renouveler son mot de passe, relancer la commande avec son adresse. Un renouvellement révoque ses sessions. Utiliser le même `DB_PATH` que le serveur si la base est personnalisée. Transmettre le mot de passe à son titulaire par un canal privé.
+
+Le compte principal RH utilise l’identifiant `hr@gmail.com`. Sur une nouvelle installation, `node scripts/account.mjs --hr` le crée avec un mot de passe aléatoire. L’option `--stdin` lit le mot de passe choisi sur l’entrée standard. Les identifiants sont propres à chaque base. Un administrateur peut renseigner l’adresse de notification du compte dans **Employés**.
+
+Pour les notifications, configurer SMTP et définir `BASE_URL` avec l’adresse HTTPS de production. Copier `.env.example` en `.env.local` (clés d'IA, SMTP).
 
 ## Choix du modèle d'IA
 **Paramètres** (admin) : fournisseur, modèle, clé API, bouton « Tester ».
@@ -20,13 +28,13 @@ Optionnel : copier `.env.example` en `.env.local` (clés d'IA, SMTP).
 La réponse du modèle est contrôlée avant d'être proposée : types inconnus remplacés, conditions vers des champs inexistants retirées, **adresses e-mail absentes du document supprimées**, obligation inconnue → « Indéterminé ». Tout est listé dans « Points signalés par l'analyse ». Documents de test : `docs/test-docs/`.
 
 ## Parcours de démo
-1. Se connecter en **Franck FANGUEIRO (DRH, Admin RH)** — choix d'utilisateur, pas d'authentification réelle. Les comptes reprennent les noms de la présentation institutionnelle Stelogy et des formulaires ; adresses fictives `@example.com`.
+1. Se connecter en **Franck FANGUEIRO (DRH, Admin RH)** avec son e-mail et son mot de passe de compte. Les comptes reprennent les noms de la présentation institutionnelle Stelogy et des formulaires ; adresses fictives `@example.com`.
 2. **Modèles** → importer un `.docx` (ou « Charger les 5 formulaires de référence »). Le fichier Rh10 est proposé en **deux** formulaires (RH9 + RH10).
 3. Ouvrir un modèle : décider les champs « Indéterminé ? », vérifier le circuit, cocher la confirmation, **Publier**. Onglets *Prévisualisation* (conditions testables) et *JSON*.
 4. **Employés** : remplacer les adresses fictives par de vraies adresses (ou des boîtes jetables) si besoin — jamais déduites du Word.
 5. En **Franck FANGUEIRO** (RH) → **Dossiers › Nouveau** → remplir, soumettre. Seuls les RH/admins créent des modèles et lancent des processus ; un signataire ne voit le document qu’à partir de son invitation (ou s’il l’a créé). Filtres *Tous / En cours / Signés* ; les signatures sont affichées sous forme de statuts, sans image.
 6. Franck valide (ou refuse) → gel de la version + empreinte SHA-256 → invitation du 1er signataire.
-7. Chaque signataire signe via son lien e-mail personnel en cliquant sur « Signer ». Une signature enregistrée déclenche l’invitation suivante. La signature depuis l’application utilise le dessin et le mot de passe définis dans **Ma signature**. Un refus (commentaire obligatoire) arrête le circuit, archive la version comme échouée avec le commentaire, et le dossier revient au RH en brouillon pour une nouvelle version.
+7. Chaque signataire signe via son lien e-mail personnel en dessinant sa signature puis en cliquant sur « Signer ». Une signature enregistrée déclenche l’invitation suivante. Une même personne désignée pour deux rôles reçoit deux invitations et décide séparément pour chaque étape. La signature depuis l’application utilise le dessin et le mot de passe définis dans **Ma signature**. Un refus (commentaire facultatif) arrête le circuit, archive la version comme échouée avec le commentaire, et le dossier revient au RH en brouillon pour une nouvelle version.
 8. Dossier terminé → **Exporter en PDF**.
 
 Pour repartir de zéro (nouveaux comptes, aucun dossier) : arrêter l'application et supprimer `data/stelogy.db*`.

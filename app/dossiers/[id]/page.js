@@ -94,7 +94,7 @@ export default async function DossierPage({ params }) {
         <div>
           <div className="card">
             <h2>{t('circuit')}</h2>
-            <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {validator?.name || '?'}</span>
+            <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {tpl.def.workflow.validator.contactName || validator?.name || '?'}</span>
               <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? L('Validé', 'Approved') : d.status === 'validation_refusee' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
             {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
               <div key={s.ord} className="row" style={{ marginBottom: 6 }}>

@@ -1,4 +1,5 @@
 'use client';
+import SignatureDrawing from './SignatureDrawing';
 import SignaturePassword from './SignaturePassword';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,6 +9,7 @@ import { decideStep } from '@/lib/actions';
 export default function SignBox({ step, def, token, hasSignature, signerName, lang = 'fr' }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const tplStep = def.workflow.steps[step.ord - 1] || {};
+  const [drawing, setDrawing] = useState(null);
   const [pw, setPw] = useState('');
   const [reason, setReason] = useState('');
   const [dec, setDec] = useState({});
@@ -16,7 +18,7 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
   const router = useRouter();
   async function go(decision) {
     setBusy(true);
-    const r = await decideStep({ stepId: step.id, token, password: pw, decision, decisionData: dec, reason });
+    const r = await decideStep({ stepId: step.id, token, password: pw, drawing, decision, decisionData: dec, reason });
     setBusy(false);
     if (r.error) setMsg({ error: r.error });
     else { setMsg({ ok: decision === 'sign' ? L('Signature enregistrée. Merci !', 'Signature recorded. Thank you!') : L('Refus enregistré.', 'Refusal recorded.') }); if (!token) router.replace('/dossiers'); }
@@ -33,19 +35,21 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
       {(tplStep.decisionFields || []).map((f) => (
         <div key={f.id}><label className="f">{f.label}</label><FieldInput lang={lang} f={f} value={dec[f.id]} onChange={(id, v) => setDec({ ...dec, [id]: v })} /></div>
       ))}
+      {token && !refusing && <><label className="f">{L('Dessinez votre signature', 'Draw your signature')}</label>
+        <SignatureDrawing lang={lang} onChange={setDrawing} /></>}
       {!token && !refusing && <>
         {!hasSignature && <div className="notice">{L('Vous n’avez pas encore de signature enregistrée.', 'You have no saved signature yet.')} <a href="/signatures">{L('Créez-la ici', 'Create it here')}</a>{L(', puis revenez sur cette page.', ', then come back to this page.')}</div>}
         <SignaturePassword lang={lang} label={L('Mot de passe de signature', 'Signature password')} value={pw} onChange={setPw} autoComplete="current-password" recover={hasSignature} />
       </>}
-      {refusing && <div className="notice" style={{ marginTop: 10 }}>{L('Avis défavorable : la signature n’est pas possible. Indiquez le motif puis cliquez sur « Refuser ».', 'Unfavourable opinion: signing is not possible. Give the reason, then click “Refuse”.')}</div>}
+      {refusing && <div className="notice" style={{ marginTop: 10 }}>{L('Avis défavorable : la signature n’est pas possible. Cliquez sur « Refuser ».', 'Unfavourable opinion: signing is not possible. Click “Refuse”.')}</div>}
       {!approving && <>
-        <label className="f">{refusing ? L('Motif du refus (obligatoire)', 'Reason for refusal (required)') : L('Commentaire (obligatoire en cas de refus)', 'Comment (required if refusing)')}</label>
+        <label className="f">{L('Motif du refus (facultatif)', 'Reason for refusal (optional)')}</label>
         <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
       </>}
       {msg?.error && <div className="error-box" style={{ marginTop: 10 }}>{msg.error}</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        {!refusing && <button className="btn ok" disabled={busy || (!token && (!hasSignature || !pw))} onClick={() => go('sign')}>✍ {L('Signer', 'Sign')}</button>}
-        {!approving && <button className="btn danger" disabled={busy || (refusing && !reason.trim())} onClick={() => go('refuse')}>✕ {L('Refuser', 'Refuse')}</button>}
+        {!refusing && <button className="btn ok" disabled={busy || (token ? !drawing : !hasSignature || !pw)} onClick={() => go('sign')}>✍ {L('Signer', 'Sign')}</button>}
+        {!approving && <button className="btn danger" disabled={busy} onClick={() => go('refuse')}>✕ {L('Refuser', 'Refuse')}</button>}
       </div>
     </div>
   );
