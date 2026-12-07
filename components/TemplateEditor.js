@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import FormFiller from './FormFiller';
 import { CertBadge } from './Badge';
 import { saveTemplate, publishTemplate } from '@/lib/actions';
-import { publishBlockers, stepLevel } from '@/lib/formlogic';
+import { publishBlockers } from '@/lib/formlogic';
 
 const TYPES = ['text', 'textarea', 'date', 'number', 'money', 'choice', 'yesno', 'checkbox', 'table', 'rating', 'file'];
 
@@ -102,12 +102,10 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
               {users.map((u) => <option key={u.id} value={u.id}>{u.name} — {u.email || L('e-mail manquant', 'missing e-mail')}</option>)}
             </select>
             {wf.orderNote && <p className="small muted">{wf.orderNote}</p>}
-            <p className="small muted">{L('Niveau : du bas de la hiérarchie (1) vers le Directeur général. Les étapes d’un même niveau sont signées en parallèle ; le niveau suivant démarre quand toutes ont signé. Un refus arrête le circuit et renvoie le dossier au RH.', 'Level: from the bottom of the hierarchy (1) up to the CEO. Steps on the same level are signed in parallel; the next level starts once all of them have signed. A refusal stops the workflow and sends the request back to HR.')}</p>
+            <p className="small muted">{L('Les signatures se font pas à pas, dans l’ordre des étapes ci-dessous. Un refus arrête le circuit et renvoie le dossier au RH en brouillon.', 'Signatures happen step by step, in the order below. A refusal stops the workflow and sends the request back to HR as a draft.')}</p>
             {wf.steps.map((st, i) => (
-              <div key={i} className="fieldrow" style={{ gridTemplateColumns: '40px 90px 1.2fr 1fr 1.6fr auto' }}>
+              <div key={i} className="fieldrow" style={{ gridTemplateColumns: '40px 1.2fr 1fr 1.6fr auto' }}>
                 <b>{i + 1}.</b>
-                <label className="small" title={L('Niveau hiérarchique', 'Hierarchy level')}>{L('Niveau', 'Level')}
-                  <input type="number" min="1" value={stepLevel(st, i)} onChange={(e) => upd((d) => { d.workflow.steps[i].level = Math.max(1, Number(e.target.value) || 1); })} /></label>
                 <div><input type="text" value={st.role} onChange={(e) => upd((d) => { d.workflow.steps[i].role = e.target.value; })} />
                   <div className="small muted" style={{ marginTop: 4 }}><CertBadge lang={lang} c={st.certainty} title={st.sourceText} /> {st.name && `Word : ${st.name}`}</div></div>
                 <select value={st.kind} onChange={(e) => upd((d) => { d.workflow.steps[i].kind = e.target.value; })}>
@@ -128,7 +126,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                 </span>
               </div>
             ))}
-            <button className="btn ghost small" onClick={() => upd((d) => { d.workflow.steps.push({ role: L('Nouvelle étape', 'New step'), level: wf.steps.reduce((m, x, k) => Math.max(m, stepLevel(x, k)), 0) + 1, kind: 'signature', assignee: null, certainty: 'explicite' }); })}>+ {L('Ajouter une étape', 'Add a step')}</button>
+            <button className="btn ghost small" onClick={() => upd((d) => { d.workflow.steps.push({ role: L('Nouvelle étape', 'New step'), kind: 'signature', assignee: null, certainty: 'explicite' }); })}>+ {L('Ajouter une étape', 'Add a step')}</button>
             <label className="opts" style={{ marginTop: 14 }}>
               <input type="checkbox" checked={!!wf.confirmed} onChange={(e) => upd((d) => { d.workflow.confirmed = e.target.checked; })} />
               {L('J’ai vérifié les étapes, leur ordre, leur nature et les destinataires.', 'I have checked the steps, their order, their type and the recipients.')}

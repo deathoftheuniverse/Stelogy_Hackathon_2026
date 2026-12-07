@@ -10,7 +10,7 @@ import DocHead from '@/components/DocHead';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
 import { show } from '@/lib/i18n';
-import { stepLevel, canEditDossier } from '@/lib/formlogic';
+import { canEditDossier } from '@/lib/formlogic';
 
 const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['Invité', 'Invited'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
@@ -84,29 +84,16 @@ export default async function DossierPage({ params }) {
             <h2>{t('circuit')}</h2>
             <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {validator?.name || '?'}</span>
               <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? L('Validé', 'Approved') : d.status === 'validation_refusee' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
-            {(() => {
-              const list = steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, level: stepLevel(s, i), role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))
-                .sort((a, b) => a.level - b.level || a.ord - b.ord);
-              const levels = [...new Set(list.map((s) => s.level ?? s.ord))];
-              return levels.map((lv, li) => {
-                const grp = list.filter((s) => (s.level ?? s.ord) === lv);
-                return (
-                  <div key={lv} style={{ marginBottom: 6 }}>
-                    <div className="small muted" style={{ margin: '8px 0 4px' }}>{L('Niveau', 'Level')} {li + 1}{grp.length > 1 ? ` · ${L('en parallèle', 'in parallel')}` : ''}</div>
-                    {grp.map((s) => (
-                      <div key={s.ord} className="row" style={{ marginBottom: 6, ...(grp.length > 1 ? { borderLeft: '3px solid var(--primary)' } : {}) }}>
-                        <span>{s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
-                          {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
-                        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                          <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
-                          {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                );
-              });
-            })()}
+            {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
+              <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
+                <span>{s.ord}. {s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
+                  {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
+                <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
+                  {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
+                </span>
+              </div>
+            ))}
             {u.role === 'admin' && !['termine', 'annule', 'signature_refusee'].includes(d.status) && (
               <form action={cancelDossier}><input type="hidden" name="id" value={d.id} /><button className="btn ghost small">{L('Annuler le dossier', 'Cancel the request')}</button></form>)}
           </div>

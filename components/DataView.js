@@ -1,6 +1,7 @@
 import { matches } from '@/lib/formlogic';
 function fmt(f, v, L) {
   if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return <span className="muted">—</span>;
+  if (f.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v.split('-').reverse().join('/');
   if (f.type === 'yesno') return v === 'oui' ? L('Oui', 'Yes') : L('Non', 'No');
   if (f.type === 'checkbox') return v ? L('Oui', 'Yes') : L('Non', 'No');
   if (Array.isArray(v)) return v.join(', ');

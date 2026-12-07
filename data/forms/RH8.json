@@ -4,371 +4,57 @@
   "source": "Rh8 - Formulaire Modification de situation.docx",
   "linkedForms": [],
   "sections": [
-    {
-      "id": "demande",
-      "title": "Demande",
-      "fields": [
-        {
-          "id": "date_demande",
-          "label": "Date de la demande",
-          "type": "date",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Date de la demande :"
-        },
-        {
-          "id": "nom_manager",
-          "label": "Nom du manager",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Nom de Manager"
-        }
-      ]
-    },
-    {
-      "id": "salarie",
-      "title": "Salarié",
-      "fields": [
-        {
-          "id": "nom",
-          "label": "Nom",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Nom"
-        },
-        {
-          "id": "prenom",
-          "label": "Prénom",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Prénom"
-        },
-        {
-          "id": "intitule_poste",
-          "label": "Intitulé du poste",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Intitulé du poste"
-        },
-        {
-          "id": "date_anciennete",
-          "label": "Date d’ancienneté",
-          "type": "date",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Date d’ancienneté"
-        },
-        {
-          "id": "service",
-          "label": "Service",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Service"
-        },
-        {
-          "id": "localisation",
-          "label": "Localisation du poste",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Localisation du poste"
-        },
-        {
-          "id": "contrat_actuel",
-          "label": "Nature du contrat actuel",
-          "type": "choice",
-          "multiple": false,
-          "options": [
-            "CDI",
-            "CDD",
-            "Alternance",
-            "Stage",
-            "Externe"
-          ],
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Nature du contrat actuel : ☐ CDI ☐ CDD ☐ Alternance ☐ Stage ☐ Externe"
-        }
-      ]
-    },
-    {
-      "id": "nature",
-      "title": "Nature de la demande",
-      "fields": [
-        {
-          "id": "nature_demande",
-          "label": "Nature de la demande",
-          "type": "choice",
-          "multiple": true,
-          "multipleCertainty": "incertain",
-          "options": [
-            "Evolution de salaire",
-            "Fonctions",
-            "Lieu de travail",
-            "Télétravail"
-          ],
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Nature de la demande : ☐ Evolution de salaire ☐ Fonctions ☐ Lieu de travail ☐ Télétravail"
-        }
-      ]
-    },
-    {
-      "id": "salaire",
-      "title": "Évolution de salaire",
-      "showIf": {
-        "field": "nature_demande",
-        "in": [
-          "Evolution de salaire"
-        ]
-      },
-      "fields": [
-        {
-          "id": "remuneration",
-          "label": "Rémunération annuelle brute",
-          "type": "table",
-          "columns": [
-            "Actuelle",
-            "Souhaitée"
-          ],
-          "rows": [
-            "Fixe",
-            "Variable",
-            "Autres avantages",
-            "Prime exceptionnelle",
-            "Avance"
-          ],
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Rémunération annuelle brute | Actuelle | Souhaitée"
-        },
-        {
-          "id": "commentaires_salaire",
-          "label": "Commentaires",
-          "type": "textarea",
-          "required": "facultatif",
-          "certainty": "deduit",
-          "sourceText": "Commentaires :"
-        }
-      ]
-    },
-    {
-      "id": "fonctions",
-      "title": "Fonctions",
-      "showIf": {
-        "field": "nature_demande",
-        "in": [
-          "Fonctions"
-        ]
-      },
-      "fields": [
-        {
-          "id": "nouveau_contrat",
-          "label": "Nature du nouveau contrat",
-          "type": "choice",
-          "multiple": false,
-          "options": [
-            "CDI",
-            "CDD",
-            "Alternance",
-            "Stage",
-            "Externe"
-          ],
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Nature du nouveau contrat"
-        },
-        {
-          "id": "duree_renouvellement",
-          "label": "Renouvellement CDD — durée",
-          "type": "text",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "showIf": {
-            "field": "nouveau_contrat",
-            "in": [
-              "CDD"
-            ]
-          },
-          "sourceText": "Renouvellement CDD : | Durée du renouvellement :"
-        },
-        {
-          "id": "nouvel_intitule",
-          "label": "Nouvel intitulé de poste",
-          "type": "text",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Nouvel intitulé de poste"
-        },
-        {
-          "id": "missions",
-          "label": "Missions du poste",
-          "type": "textarea",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Missions du poste"
-        },
-        {
-          "id": "nouveau_service",
-          "label": "Service",
-          "type": "text",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Service"
-        },
-        {
-          "id": "statut",
-          "label": "Statut",
-          "type": "choice",
-          "multiple": false,
-          "options": [
-            "Cadre",
-            "Non-Cadre"
-          ],
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Statut ☐ Cadre ☐ Non-Cadre"
-        },
-        {
-          "id": "qualification",
-          "label": "Nouvelle qualification",
-          "type": "text",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Nouvelle qualification"
-        },
-        {
-          "id": "periode_probatoire",
-          "label": "Période probatoire / essai",
-          "type": "yesno",
-          "required": "indetermine",
-          "certainty": "incertain",
-          "sourceText": "Période probatoire/ Essai ☐ OUI ☐ NON"
-        }
-      ]
-    },
-    {
-      "id": "lieu",
-      "title": "Lieu de travail",
-      "showIf": {
-        "field": "nature_demande",
-        "in": [
-          "Lieu de travail"
-        ]
-      },
-      "fields": [
-        {
-          "id": "nouveau_lieu",
-          "label": "Nouveau lieu de travail",
-          "type": "text",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Nouveau lieu de travail"
-        }
-      ]
-    },
-    {
-      "id": "teletravail",
-      "title": "Télétravail",
-      "showIf": {
-        "field": "nature_demande",
-        "in": [
-          "Télétravail"
-        ]
-      },
-      "fields": [
-        {
-          "id": "teletravail",
-          "label": "Télétravail (max 2 jours)",
-          "type": "yesno",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Télétravail (max 2 jours) ☐ OUI ☐ NON"
-        }
-      ]
-    },
-    {
-      "id": "date",
-      "title": "Date d’effet",
-      "fields": [
-        {
-          "id": "date_changement",
-          "label": "Date du changement",
-          "type": "date",
-          "required": "obligatoire",
-          "certainty": "deduit",
-          "sourceText": "Date du changement"
-        }
-      ]
-    }
+    { "id": "demande", "title": "Demande", "fields": [
+      { "id": "date_demande", "label": "Date de la demande", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date de la demande :" },
+      { "id": "nom_manager", "label": "Nom du manager", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nom de Manager" }
+    ]},
+    { "id": "salarie", "title": "Salarié", "fields": [
+      { "id": "nom", "label": "Nom", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nom" },
+      { "id": "prenom", "label": "Prénom", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Prénom" },
+      { "id": "intitule_poste", "label": "Intitulé du poste", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Intitulé du poste" },
+      { "id": "date_anciennete", "label": "Date d’ancienneté", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date d’ancienneté" },
+      { "id": "service", "label": "Service", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Service" },
+      { "id": "localisation", "label": "Localisation du poste", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Localisation du poste" },
+      { "id": "contrat_actuel", "label": "Nature du contrat actuel", "type": "choice", "multiple": false, "options": ["CDI", "CDD", "Alternance", "Stage", "Externe"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Nature du contrat actuel : ☐ CDI ☐ CDD ☐ Alternance ☐ Stage ☐ Externe" }
+    ]},
+    { "id": "nature", "title": "Nature de la demande", "fields": [
+      { "id": "nature_demande", "label": "Nature de la demande", "type": "choice", "multiple": true, "multipleCertainty": "incertain", "options": ["Evolution de salaire", "Fonctions", "Lieu de travail", "Télétravail"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Nature de la demande : ☐ Evolution de salaire ☐ Fonctions ☐ Lieu de travail ☐ Télétravail" }
+    ]},
+    { "id": "salaire", "title": "Évolution de salaire", "showIf": { "field": "nature_demande", "in": ["Evolution de salaire"] }, "fields": [
+      { "id": "remuneration", "label": "Rémunération annuelle brute", "type": "table", "columns": ["Actuelle", "Souhaitée"], "rows": ["Fixe", "Variable", "Autres avantages", "Prime exceptionnelle", "Avance"], "required": "indetermine", "certainty": "incertain", "sourceText": "Rémunération annuelle brute | Actuelle | Souhaitée" },
+      { "id": "commentaires_salaire", "label": "Commentaires", "type": "textarea", "required": "facultatif", "certainty": "deduit", "sourceText": "Commentaires :" }
+    ]},
+    { "id": "fonctions", "title": "Fonctions", "showIf": { "field": "nature_demande", "in": ["Fonctions"] }, "fields": [
+      { "id": "nouveau_contrat", "label": "Nature du nouveau contrat", "type": "choice", "multiple": false, "options": ["CDI", "CDD", "Alternance", "Stage", "Externe"], "required": "indetermine", "certainty": "incertain", "sourceText": "Nature du nouveau contrat" },
+      { "id": "duree_renouvellement", "label": "Renouvellement CDD — durée", "type": "text", "required": "indetermine", "certainty": "incertain", "showIf": { "field": "nouveau_contrat", "in": ["CDD"] }, "sourceText": "Renouvellement CDD : | Durée du renouvellement :" },
+      { "id": "nouvel_intitule", "label": "Nouvel intitulé de poste", "type": "text", "required": "indetermine", "certainty": "incertain", "sourceText": "Nouvel intitulé de poste" },
+      { "id": "missions", "label": "Missions du poste", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Missions du poste" },
+      { "id": "nouveau_service", "label": "Service", "type": "text", "required": "indetermine", "certainty": "incertain", "sourceText": "Service" },
+      { "id": "statut", "label": "Statut", "type": "choice", "multiple": false, "options": ["Cadre", "Non-Cadre"], "required": "indetermine", "certainty": "incertain", "sourceText": "Statut ☐ Cadre ☐ Non-Cadre" },
+      { "id": "qualification", "label": "Nouvelle qualification", "type": "text", "required": "indetermine", "certainty": "incertain", "sourceText": "Nouvelle qualification" },
+      { "id": "periode_probatoire", "label": "Période probatoire / essai", "type": "yesno", "required": "indetermine", "certainty": "incertain", "sourceText": "Période probatoire/ Essai ☐ OUI ☐ NON" }
+    ]},
+    { "id": "lieu", "title": "Lieu de travail", "showIf": { "field": "nature_demande", "in": ["Lieu de travail"] }, "fields": [
+      { "id": "nouveau_lieu", "label": "Nouveau lieu de travail", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nouveau lieu de travail" }
+    ]},
+    { "id": "teletravail", "title": "Télétravail", "showIf": { "field": "nature_demande", "in": ["Télétravail"] }, "fields": [
+      { "id": "teletravail", "label": "Télétravail (max 2 jours)", "type": "yesno", "required": "obligatoire", "certainty": "deduit", "sourceText": "Télétravail (max 2 jours) ☐ OUI ☐ NON" }
+    ]},
+    { "id": "date", "title": "Date d’effet", "fields": [
+      { "id": "date_changement", "label": "Date du changement", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date du changement" }
+    ]}
   ],
   "workflow": {
-    "validator": {
-      "role": "Gestionnaire RH",
-      "name": null,
-      "email": "rh@stelogy.com",
-      "certainty": "incertain",
-      "sourceText": "Document à renvoyer à l’adresse : rh@stelogy.com"
-    },
+    "validator": { "role": "Gestionnaire RH", "name": null, "email": "rh@stelogy.com", "certainty": "incertain", "sourceText": "Document à renvoyer à l’adresse : rh@stelogy.com" },
     "steps": [
-      {
-        "order": 1,
-        "role": "Demandeur",
-        "name": null,
-        "email": null,
-        "kind": "signature",
-        "certainty": "explicite",
-        "sourceText": "Nom du demandeur / Signature du demandeur",
-        "level": 1
-      },
-      {
-        "order": 2,
-        "role": "DRH",
-        "name": "Franck FANGUEIRO",
-        "email": null,
-        "kind": "validation_signature",
-        "certainty": "deduit",
-        "sourceText": "Validation DRH Franck FANGUEIRO",
-        "level": 2
-      },
-      {
-        "order": 3,
-        "role": "DAF",
-        "name": "Christophe MAISONNEUVE",
-        "email": null,
-        "kind": "validation_signature",
-        "certainty": "deduit",
-        "sourceText": "Validation DAF Christophe MAISONNEUVE / Prévu au budget : ☐",
-        "decisionFields": [
-          {
-            "id": "prevu_budget",
-            "label": "Prévu au budget",
-            "type": "checkbox",
-            "required": "facultatif",
-            "certainty": "incertain"
-          }
-        ],
-        "level": 2
-      },
-      {
-        "order": 4,
-        "role": "Directeur",
-        "name": null,
-        "email": null,
-        "kind": "validation_signature",
-        "certainty": "deduit",
-        "sourceText": "Validation Directeur / Nom : / Signature Directeur",
-        "level": 3
-      }
+      { "order": 1, "role": "Demandeur", "name": null, "email": null, "kind": "signature", "certainty": "explicite", "sourceText": "Nom du demandeur / Signature du demandeur" },
+      { "order": 2, "role": "Directeur", "name": null, "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation Directeur / Nom : / Signature Directeur" },
+      { "order": 3, "role": "DRH", "name": "Franck FANGUEIRO", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DRH Franck FANGUEIRO" },
+      { "order": 4, "role": "DAF", "name": "Christophe MAISONNEUVE", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DAF Christophe MAISONNEUVE / Prévu au budget : ☐",
+        "decisionFields": [ { "id": "prevu_budget", "label": "Prévu au budget", "type": "checkbox", "required": "facultatif", "certainty": "incertain" } ] }
     ],
     "orderCertainty": "deduit",
-    "orderNote": "Ordre hiérarchique déduit, du bas vers le haut jusqu’au Directeur général ; les rôles sans lien hiérarchique entre eux (DRH, DAF) signent en parallèle au même niveau. La mise en page du Word ne démontre pas un ordre imposé : à confirmer.",
-    "levelCertainty": "deduit"
+    "orderNote": "Ordre proposé d’après la disposition visuelle ; à confirmer."
   },
   "uncertainties": [
     "Les cases de « Nature de la demande » sont-elles cumulables ? Proposé : choix multiple (incertain).",

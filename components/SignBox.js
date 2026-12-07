@@ -25,7 +25,7 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
     <div className="card" style={{ borderColor: 'var(--primary)', borderWidth: 2 }}>
       <h2>{L('Votre décision', 'Your decision')} — {step.role}</h2>
       <p className="small">{signerName ? L(`Signataire attendu : ${signerName}. `, `Expected signer: ${signerName}. `) : ''}{L('Action attendue :', 'Expected action:')} <b>{step.kind === 'validation_signature' ? L('valider et signer', 'approve and sign') : L('signer', 'sign')}</b> {L('la version figée ci-dessous.', 'the frozen version below.')}
-        {L('« Signer » appose votre signature enregistrée ; le niveau suivant démarre quand tous les signataires de votre niveau ont signé. « Refuser » arrête le circuit : la version est archivée comme refusée avec votre commentaire et le dossier revient au RH en brouillon.', '“Sign” applies your saved signature; the next level starts once every signer on your level has signed. “Refuse” stops the workflow: the version is archived as refused with your comment and the request goes back to HR as a draft.')}</p>
+        {L('« Signer » appose votre signature enregistrée et transmet le dossier à l’étape suivante. « Refuser » arrête le circuit : la version est archivée comme refusée avec votre commentaire et le dossier revient au RH en brouillon.', '“Sign” applies your saved signature and passes the request to the next step. “Refuse” stops the workflow: the version is archived as refused with your comment and the request goes back to HR as a draft.')}</p>
       {(tplStep.decisionFields || []).map((f) => (
         <div key={f.id}><label className="f">{f.label}</label><FieldInput lang={lang} f={f} value={dec[f.id]} onChange={(id, v) => setDec({ ...dec, [id]: v })} /></div>
       ))}
