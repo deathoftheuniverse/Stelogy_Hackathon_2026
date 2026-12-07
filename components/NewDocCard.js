@@ -24,7 +24,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
     const res = await fetch('/api/fill', { method: 'POST', body: fd });
     const j = await res.json();
     if (!res.ok) return setState({ error: j.error });
-    if (j.items.length === 1 && !j.errors?.length && !j.items[0].autoPublished) return router.push(`/dossiers/${j.items[0].id}`);
+    if (j.items.length === 1 && !j.errors?.length) return router.push(`/dossiers/${j.items[0].id}`);
     setState({ result: j });
     router.refresh();
   }
@@ -83,7 +83,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
       {state.result && (
         <div className="notice" style={{ marginTop: 14 }}>
           {state.result.items.map((it) => (
-            <div key={it.id}><a href={`/dossiers/${it.id}`}>→ {it.code} — {it.title}</a> <span className="small muted">({it.counts.ok} {L('repris', 'copied')}, {it.counts.check} {L('à vérifier', 'to check')}, {it.counts.missing} {L('vides', 'empty')})</span>{it.autoPublished && <span className="badge b-info" style={{ marginLeft: 6 }}>{L('modèle publié automatiquement', 'template auto-published')}</span>}</div>
+            <div key={it.id}><a href={`/dossiers/${it.id}`}>→ {it.code} — {it.title}</a> <span className="small muted">({it.counts.ok} {L('repris', 'copied')}, {it.counts.check} {L('à vérifier', 'to check')}, {it.counts.missing} {L('vides', 'empty')})</span></div>
           ))}
           {state.result.errors?.map((e, i) => <div key={i} className="small" style={{ color: 'var(--error)' }}>{e}</div>)}
         </div>
