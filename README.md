@@ -8,7 +8,9 @@ Prérequis : **Node.js 22.5+** (SQLite intégré à Node).
 npm install
 npm run dev        # http://localhost:3000
 ```
-Dans le terminal de l’hôte, générer le mot de passe du premier administrateur :
+**Démo :** tous les comptes (employés et `hr@gmail.com`) se connectent avec le mot de passe commun `12345` (variable `DEMO_PASSWORD` ; `DEMO_PASSWORD=` vide pour une vraie installation). Au premier démarrage, les mots de passe générés auparavant sont remplacés une fois par ce mot de passe commun.
+
+Installation réelle : dans le terminal de l’hôte, définir le mot de passe d’un compte (`--random` pour en générer un, `--stdin` pour le saisir) :
 ```
 node scripts/account.mjs franck.fangueiro@example.com
 ```
