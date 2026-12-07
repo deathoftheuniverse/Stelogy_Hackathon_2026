@@ -8,6 +8,7 @@ export async function POST(req) {
   const u = await currentUser();
   const { lang, L } = await getL();
   if (!u) return NextResponse.json({ error: L('Connectez-vous.', 'Please sign in.') }, { status: 401 });
+  if (u.role !== 'admin') return NextResponse.json({ error: L('Réservé aux RH.', 'HR only.') }, { status: 403 });
   const fd = await req.formData();
   const mode = fd.get('mode');
   const templateId = Number(fd.get('templateId')) || null;

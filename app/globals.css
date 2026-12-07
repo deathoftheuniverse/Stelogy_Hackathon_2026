@@ -85,3 +85,4 @@ canvas.pad{border:1px dashed var(--muted);border-radius:10px;background:#fff;tou
 
 .side .brand{display:block;color:inherit;text-decoration:none;border-radius:8px}
 .side .brand:hover .logo{opacity:.85}
+.statlink{display:block;color:inherit;text-decoration:none}.statlink:hover{border-color:var(--primary)}

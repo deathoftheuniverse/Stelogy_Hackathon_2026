@@ -24,7 +24,7 @@ La réponse du modèle est contrôlée avant d'être proposée : types inconnus 
 2. **Modèles** → importer un `.docx` (ou « Charger les 5 formulaires de référence »). Le fichier Rh10 est proposé en **deux** formulaires (RH9 + RH10).
 3. Ouvrir un modèle : décider les champs « Indéterminé ? », vérifier le circuit, cocher la confirmation, **Publier**. Onglets *Prévisualisation* (conditions testables) et *JSON*.
 4. **Employés** : remplacer les adresses fictives par de vraies adresses (ou des boîtes jetables) si besoin — jamais déduites du Word.
-5. Se connecter en **Muriel COULANGES** (demandeuse) → **Dossiers › Nouveau** → remplir, soumettre.
+5. En **Franck FANGUEIRO** (RH) → **Dossiers › Nouveau** → remplir, soumettre. Seuls les RH/admins créent des modèles et lancent des processus ; un signataire ne voit le document qu’à partir de son invitation (ou s’il l’a créé). Filtres *Tous / En cours / Signés* ; les signatures sont affichées sous forme de statuts, sans image.
 6. Franck valide (ou refuse) → gel de la version + empreinte SHA-256 → invitation du 1er signataire.
 7. Chaque signataire signe via son lien e-mail personnel en cliquant sur « Signer ». Une signature enregistrée déclenche l’invitation suivante. La signature depuis l’application utilise le dessin et le mot de passe définis dans **Ma signature**. Un refus (commentaire obligatoire) arrête le circuit, archive la version comme échouée avec le commentaire, et le dossier revient au RH en brouillon pour une nouvelle version.
 8. Dossier terminé → **Exporter en PDF**.
