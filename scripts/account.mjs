@@ -26,6 +26,7 @@ tx(d => {
   }
   d.prepare(`INSERT INTO credentials(user_id,hash,username) VALUES(?,?,?)
     ON CONFLICT(user_id) DO UPDATE SET username=coalesce(excluded.username, credentials.username), hash=excluded.hash, failures=0, retry_at=0`).run(id, hash, target === '--hr' ? hrLogin : null);
+  d.prepare('DELETE FROM account_resets WHERE user_id=?').run(id);
   d.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
 });
 if (!provided) console.log(password);
