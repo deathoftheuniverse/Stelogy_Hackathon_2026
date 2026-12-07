@@ -9,6 +9,7 @@ import DataView from '@/components/DataView';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
 import { show } from '@/lib/i18n';
+import { stepLevel, canEditDossier } from '@/lib/formlogic';
 
 const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['Invité', 'Invited'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
@@ -22,14 +23,17 @@ export default async function DossierPage({ params }) {
   const tpl = getTemplate(d.template_id);
   const def = d.frozen?.def || tpl.def;
   const data = d.frozen?.data || d.data;
-  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? ORDER BY ord').all(d.id);
+  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
+  const attempts = db().prepare('SELECT * FROM attempts WHERE dossier_id = ? ORDER BY attempt DESC').all(d.id).map((a) => ({ ...a, refusals: JSON.parse(a.refusals || '[]'), frozen: a.frozen ? JSON.parse(a.frozen) : null,
+    steps: db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, a.attempt) }));
   const events = db().prepare('SELECT * FROM events WHERE dossier_id = ? ORDER BY id').all(d.id);
   const versions = db().prepare('SELECT version, hash, created_at FROM versions WHERE dossier_id = ? ORDER BY version DESC').all(d.id);
   const chainOk = verifyEvents(d.id);
   const frozenRaw = db().prepare('SELECT frozen, frozen_hash FROM dossiers WHERE id = ?').get(d.id);
   const frozenOk = !frozenRaw.frozen || sha256(frozenRaw.frozen) === frozenRaw.frozen_hash;
   const validator = getUser(tpl.def.workflow.validator.userId);
-  const editable = d.requester_id === u.id && ['brouillon', 'validation_refusee'].includes(d.status);
+  const editable = canEditDossier(d, u);
+  const lastFail = attempts[0];
   const myStep = steps.find((s) => s.status === 'invited' && s.user_id === u.id);
   const users = listUsers().map(({ id, name, email, title }) => ({ id, name, email, title }));
 
@@ -57,6 +61,9 @@ export default async function DossierPage({ params }) {
           {myStep && <SignBox lang={lang} step={{ ...myStep }} def={tpl.def} hasSignature={!!u.signature} />}
           {editable ? (
             <>
+              {d.status === 'retour_rh' && lastFail && <div className="error-box"><b>{L(`La version ${lastFail.version} a été refusée et archivée.`, `Version ${lastFail.version} was refused and archived.`)}</b>
+                {lastFail.refusals.map((r, i) => <div key={i}>✕ {r.role} — {r.name} : « {r.reason || '—'} »</div>)}
+                <div className="small" style={{ marginTop: 4 }}>{L('Modifiez le brouillon puis soumettez une nouvelle version : le circuit de signature repartira de zéro.', 'Edit the draft then submit a new version: the signature workflow will start again from scratch.')}</div></div>}
               {d.status === 'validation_refusee' && <div className="error-box">{L('La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).', 'Validation was refused. Correct the form and submit it again (new version).')}</div>}
               <FormFiller lang={lang} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
             </>
@@ -74,16 +81,29 @@ export default async function DossierPage({ params }) {
             <h2>{t('circuit')}</h2>
             <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {validator?.name || '?'}</span>
               <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? L('Validé', 'Approved') : d.status === 'validation_refusee' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
-            {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
-              <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
-                <span>{s.ord}. {s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
-                  {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
-                <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
-                  {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
-                </span>
-              </div>
-            ))}
+            {(() => {
+              const list = steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, level: stepLevel(s, i), role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))
+                .sort((a, b) => a.level - b.level || a.ord - b.ord);
+              const levels = [...new Set(list.map((s) => s.level ?? s.ord))];
+              return levels.map((lv, li) => {
+                const grp = list.filter((s) => (s.level ?? s.ord) === lv);
+                return (
+                  <div key={lv} style={{ marginBottom: 6 }}>
+                    <div className="small muted" style={{ margin: '8px 0 4px' }}>{L('Niveau', 'Level')} {li + 1}{grp.length > 1 ? ` · ${L('en parallèle', 'in parallel')}` : ''}</div>
+                    {grp.map((s) => (
+                      <div key={s.ord} className="row" style={{ marginBottom: 6, ...(grp.length > 1 ? { borderLeft: '3px solid var(--primary)' } : {}) }}>
+                        <span>{s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
+                          {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
+                        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                          <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
+                          {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              });
+            })()}
             {u.role === 'admin' && !['termine', 'annule', 'signature_refusee'].includes(d.status) && (
               <form action={cancelDossier}><input type="hidden" name="id" value={d.id} /><button className="btn ghost small">{L('Annuler le dossier', 'Cancel the request')}</button></form>)}
           </div>
@@ -105,6 +125,19 @@ export default async function DossierPage({ params }) {
               ))}
             </div>
           </div>
+
+          {attempts.length > 0 && (
+            <div className="card">
+              <h2>{L('Versions refusées', 'Refused versions')}</h2>
+              {attempts.map((a) => (
+                <div key={a.id} className="row" style={{ display: 'block', borderColor: 'var(--err-line)' }}>
+                  <div><b>v{a.version}</b> · {L('échouée le', 'failed on')} {a.created_at.slice(0, 16).replace('T', ' ')} <span className="badge b-error">{L('Échec', 'Failed')}</span></div>
+                  {a.refusals.map((r, i) => <div key={i} className="small" style={{ marginTop: 4 }}>✕ <b>{r.role}</b> — {r.name} : « {r.reason || '—'} »</div>)}
+                  <div className="small muted" style={{ marginTop: 4 }}>{L('Déjà signé', 'Already signed')} : {a.steps.filter((s) => s.status === 'signed').map((s) => s.role).join(', ') || '—'}{a.frozen_hash && <> · <code>{a.frozen_hash.slice(0, 12)}</code></>}</div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="card">
             <h2>{t('versions')}</h2>

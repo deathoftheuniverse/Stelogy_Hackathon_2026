@@ -2,44 +2,253 @@
   "code": "RH2",
   "title": "Compte-rendu d’entretien recrutement",
   "source": "Rh2 - Compte Rendu d_entretien recrutement.docx",
-  "linkedForms": ["RH1"],
+  "linkedForms": [
+    "RH1"
+  ],
   "sections": [
-    { "id": "entretien", "title": "Entretien", "fields": [
-      { "id": "date_entretien", "label": "Date de l’entretien", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date de l’entretien :" },
-      { "id": "poste", "label": "Poste à pourvoir", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Poste à pourvoir :" },
-      { "id": "candidat", "label": "Nom et prénom du candidat", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nom et prénom du candidat :" },
-      { "id": "fiche_cooptation", "label": "Fiche de cooptation (PJ)", "type": "file", "accept": ".pdf,.docx,.jpg,.png", "required": "indetermine", "certainty": "incertain", "sourceText": "PJ : Fiche de cooptation :" },
-      { "id": "nature_contrat", "label": "Nature du contrat", "type": "choice", "multiple": false, "options": ["CDI", "CDD", "Intérim", "Alternance", "Stage"], "required": "obligatoire", "certainty": "deduit", "sourceText": "☐ CDI ☐ CDD – Durée : ☐ Intérim – Durée : ☐ Alternance ☐ Stage" },
-      { "id": "duree_contrat", "label": "Durée (CDD / Intérim)", "type": "text", "required": "obligatoire", "certainty": "deduit", "showIf": { "field": "nature_contrat", "in": ["CDD", "Intérim"] }, "sourceText": "CDD – Durée : / Intérim – Durée :" },
-      { "id": "attitude", "label": "Attitude générale", "type": "choice", "multiple": false, "options": ["Adéquate", "Inadéquate"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Attitude générale : ☐ Adéquate ☐ Inadéquate" }
-    ]},
-    { "id": "remuneration", "title": "Rémunération annuelle brute", "fields": [
-      { "id": "remuneration", "label": "Rémunération annuelle brute", "type": "table", "columns": ["Actuelle", "Souhaitée"], "rows": ["Fixe", "Variable", "Autres avantages"], "required": "indetermine", "certainty": "incertain", "sourceText": "Rémunération annuelle brute | Actuelle | Souhaitée — Fixe / Variable / Autres avantages" }
-    ]},
-    { "id": "evaluation", "title": "Évaluation du candidat", "fields": [
-      { "id": "leviers_motivation", "label": "Leviers de motivation", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Leviers de Motivation" },
-      { "id": "points_positifs", "label": "Points positifs", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Points positifs" },
-      { "id": "axes_amelioration", "label": "Axes d’amélioration", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Axes d’amélioration" },
-      { "id": "evolution", "label": "Évolution recherchée", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Evolution recherchée" },
-      { "id": "commentaires", "label": "Commentaires", "type": "textarea", "required": "facultatif", "certainty": "deduit", "sourceText": "Commentaires" }
-    ]},
-    { "id": "offre", "title": "Rappel des conditions de l’offre", "fields": [
-      { "id": "offre_fixe", "label": "Salaire fixe", "type": "money", "required": "indetermine", "certainty": "incertain", "sourceText": "Rappels des conditions de l’offre : Salaire Fixe" },
-      { "id": "offre_variable", "label": "Salaire variable", "type": "money", "required": "indetermine", "certainty": "incertain", "sourceText": "Salaire Variable" },
-      { "id": "offre_autres", "label": "Autres conditions", "type": "textarea", "required": "facultatif", "certainty": "deduit", "sourceText": "Autres conditions" },
-      { "id": "offre_date_integration", "label": "Date d’intégration", "type": "date", "required": "indetermine", "certainty": "incertain", "sourceText": "Date d’intégration" }
-    ]}
+    {
+      "id": "entretien",
+      "title": "Entretien",
+      "fields": [
+        {
+          "id": "date_entretien",
+          "label": "Date de l’entretien",
+          "type": "date",
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "sourceText": "Date de l’entretien :"
+        },
+        {
+          "id": "poste",
+          "label": "Poste à pourvoir",
+          "type": "text",
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "sourceText": "Poste à pourvoir :"
+        },
+        {
+          "id": "candidat",
+          "label": "Nom et prénom du candidat",
+          "type": "text",
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "sourceText": "Nom et prénom du candidat :"
+        },
+        {
+          "id": "fiche_cooptation",
+          "label": "Fiche de cooptation (PJ)",
+          "type": "file",
+          "accept": ".pdf,.docx,.jpg,.png",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "PJ : Fiche de cooptation :"
+        },
+        {
+          "id": "nature_contrat",
+          "label": "Nature du contrat",
+          "type": "choice",
+          "multiple": false,
+          "options": [
+            "CDI",
+            "CDD",
+            "Intérim",
+            "Alternance",
+            "Stage"
+          ],
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "sourceText": "☐ CDI ☐ CDD – Durée : ☐ Intérim – Durée : ☐ Alternance ☐ Stage"
+        },
+        {
+          "id": "duree_contrat",
+          "label": "Durée (CDD / Intérim)",
+          "type": "text",
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "showIf": {
+            "field": "nature_contrat",
+            "in": [
+              "CDD",
+              "Intérim"
+            ]
+          },
+          "sourceText": "CDD – Durée : / Intérim – Durée :"
+        },
+        {
+          "id": "attitude",
+          "label": "Attitude générale",
+          "type": "choice",
+          "multiple": false,
+          "options": [
+            "Adéquate",
+            "Inadéquate"
+          ],
+          "required": "obligatoire",
+          "certainty": "deduit",
+          "sourceText": "Attitude générale : ☐ Adéquate ☐ Inadéquate"
+        }
+      ]
+    },
+    {
+      "id": "remuneration",
+      "title": "Rémunération annuelle brute",
+      "fields": [
+        {
+          "id": "remuneration",
+          "label": "Rémunération annuelle brute",
+          "type": "table",
+          "columns": [
+            "Actuelle",
+            "Souhaitée"
+          ],
+          "rows": [
+            "Fixe",
+            "Variable",
+            "Autres avantages"
+          ],
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Rémunération annuelle brute | Actuelle | Souhaitée — Fixe / Variable / Autres avantages"
+        }
+      ]
+    },
+    {
+      "id": "evaluation",
+      "title": "Évaluation du candidat",
+      "fields": [
+        {
+          "id": "leviers_motivation",
+          "label": "Leviers de motivation",
+          "type": "textarea",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Leviers de Motivation"
+        },
+        {
+          "id": "points_positifs",
+          "label": "Points positifs",
+          "type": "textarea",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Points positifs"
+        },
+        {
+          "id": "axes_amelioration",
+          "label": "Axes d’amélioration",
+          "type": "textarea",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Axes d’amélioration"
+        },
+        {
+          "id": "evolution",
+          "label": "Évolution recherchée",
+          "type": "textarea",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Evolution recherchée"
+        },
+        {
+          "id": "commentaires",
+          "label": "Commentaires",
+          "type": "textarea",
+          "required": "facultatif",
+          "certainty": "deduit",
+          "sourceText": "Commentaires"
+        }
+      ]
+    },
+    {
+      "id": "offre",
+      "title": "Rappel des conditions de l’offre",
+      "fields": [
+        {
+          "id": "offre_fixe",
+          "label": "Salaire fixe",
+          "type": "money",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Rappels des conditions de l’offre : Salaire Fixe"
+        },
+        {
+          "id": "offre_variable",
+          "label": "Salaire variable",
+          "type": "money",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Salaire Variable"
+        },
+        {
+          "id": "offre_autres",
+          "label": "Autres conditions",
+          "type": "textarea",
+          "required": "facultatif",
+          "certainty": "deduit",
+          "sourceText": "Autres conditions"
+        },
+        {
+          "id": "offre_date_integration",
+          "label": "Date d’intégration",
+          "type": "date",
+          "required": "indetermine",
+          "certainty": "incertain",
+          "sourceText": "Date d’intégration"
+        }
+      ]
+    }
   ],
   "workflow": {
-    "validator": { "role": "Gestionnaire RH", "name": null, "email": null, "certainty": "incertain", "sourceText": null },
+    "validator": {
+      "role": "Gestionnaire RH",
+      "name": null,
+      "email": null,
+      "certainty": "incertain",
+      "sourceText": null
+    },
     "steps": [
-      { "order": 1, "role": "Manager", "name": null, "email": null, "kind": "signature", "certainty": "explicite", "sourceText": "Nom du Manager : Date et signature / AVIS DU MANAGER ☐ Oui ☐ Non",
-        "decisionFields": [ { "id": "avis_manager", "label": "Avis du manager favorable", "type": "yesno", "required": "obligatoire", "certainty": "deduit" } ] },
-      { "order": 2, "role": "Directeur", "name": null, "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation du Directeur : Nom : Signature" },
-      { "order": 3, "role": "DRH", "name": "Franck FANGUEIRO", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation du DRH : Franck FANGUEIRO Signature" }
+      {
+        "order": 1,
+        "role": "Manager",
+        "name": null,
+        "email": null,
+        "kind": "signature",
+        "certainty": "explicite",
+        "sourceText": "Nom du Manager : Date et signature / AVIS DU MANAGER ☐ Oui ☐ Non",
+        "decisionFields": [
+          {
+            "id": "avis_manager",
+            "label": "Avis du manager favorable",
+            "type": "yesno",
+            "required": "obligatoire",
+            "certainty": "deduit"
+          }
+        ],
+        "level": 1
+      },
+      {
+        "order": 2,
+        "role": "DRH",
+        "name": "Franck FANGUEIRO",
+        "email": null,
+        "kind": "validation_signature",
+        "certainty": "deduit",
+        "sourceText": "Validation du DRH : Franck FANGUEIRO Signature",
+        "level": 2
+      },
+      {
+        "order": 3,
+        "role": "Directeur",
+        "name": null,
+        "email": null,
+        "kind": "validation_signature",
+        "certainty": "deduit",
+        "sourceText": "Validation du Directeur : Nom : Signature",
+        "level": 3
+      }
     ],
     "orderCertainty": "deduit",
-    "orderNote": "Ordre proposé d’après la disposition visuelle ; à confirmer."
+    "orderNote": "Ordre hiérarchique déduit, du bas vers le haut jusqu’au Directeur général ; les rôles sans lien hiérarchique entre eux (DRH, DAF) signent en parallèle au même niveau. La mise en page du Word ne démontre pas un ordre imposé : à confirmer.",
+    "levelCertainty": "deduit"
   },
   "uncertainties": [
     "Le document ne précise aucun champ obligatoire : seuls les champs d’identification sont proposés comme obligatoires (déduit).",

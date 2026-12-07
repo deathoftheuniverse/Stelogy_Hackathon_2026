@@ -9,7 +9,7 @@ export default async function Home() {
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const ds = visibleDossiers(u);
-  const pending = ds.filter((d) => ['en_attente_validation', 'en_signature'].includes(d.status)).length;
+  const pending = ds.filter((d) => ['en_attente_validation', 'en_signature', 'retour_rh'].includes(d.status)).length;
   const signed = ds.filter((d) => d.status === 'termine').length;
   return (
     <>

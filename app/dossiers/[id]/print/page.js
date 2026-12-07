@@ -11,7 +11,7 @@ export default async function PrintPage({ params }) {
   const { id } = await params;
   const d = getDossier(Number(id));
   if (!d || !canView(d, u) || d.status !== 'termine') notFound();
-  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? ORDER BY ord').all(d.id);
+  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
   return (
     <div className="card" style={{ maxWidth: 820 }}>
       <PrintButton lang={lang} />
