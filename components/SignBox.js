@@ -41,15 +41,15 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
         {!hasSignature && <div className="notice">{L('Vous n’avez pas encore de signature enregistrée.', 'You have no saved signature yet.')} <a href="/signatures">{L('Créez-la ici', 'Create it here')}</a>{L(', puis revenez sur cette page.', ', then come back to this page.')}</div>}
         <SignaturePassword lang={lang} label={L('Mot de passe de signature', 'Signature password')} value={pw} onChange={setPw} autoComplete="current-password" recover={hasSignature} />
       </>}
-      {refusing && <div className="notice" style={{ marginTop: 10 }}>{L('Avis défavorable : la signature n’est pas possible. Cliquez sur « Refuser ».', 'Unfavourable opinion: signing is not possible. Click “Refuse”.')}</div>}
+      {refusing && <div className="notice" style={{ marginTop: 10 }}>{L('Avis défavorable : la signature n’est pas possible. Indiquez le motif puis cliquez sur « Refuser ».', 'Unfavourable opinion: signing is not possible. Give the reason, then click “Refuse”.')}</div>}
       {!approving && <>
-        <label className="f">{L('Motif du refus (facultatif)', 'Reason for refusal (optional)')}</label>
+        <label className="f">{L('Motif du refus (obligatoire en cas de refus)', 'Reason for refusal (required to refuse)')}</label>
         <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
       </>}
       {msg?.error && <div className="error-box" style={{ marginTop: 10 }}>{msg.error}</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
         {!refusing && <button className="btn ok" disabled={busy || (token ? !drawing : !hasSignature || !pw)} onClick={() => go('sign')}>✍ {L('Signer', 'Sign')}</button>}
-        {!approving && <button className="btn danger" disabled={busy} onClick={() => go('refuse')}>✕ {L('Refuser', 'Refuse')}</button>}
+        {!approving && <button className="btn danger" disabled={busy || !reason.trim()} onClick={() => go('refuse')}>✕ {L('Refuser', 'Refuse')}</button>}
       </div>
     </div>
   );
