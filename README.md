@@ -20,14 +20,16 @@ Optionnel : copier `.env.example` en `.env.local` (clés d'IA, SMTP).
 La réponse du modèle est contrôlée avant d'être proposée : types inconnus remplacés, conditions vers des champs inexistants retirées, **adresses e-mail absentes du document supprimées**, obligation inconnue → « Indéterminé ». Tout est listé dans « Points signalés par l'analyse ». Documents de test : `docs/test-docs/`.
 
 ## Parcours de démo
-1. Se connecter en **Claire Martin (Admin RH)** — choix d'utilisateur, pas d'authentification réelle.
+1. Se connecter en **Franck FANGUEIRO (DRH, Admin RH)** — choix d'utilisateur, pas d'authentification réelle. Les comptes reprennent les noms de la présentation institutionnelle Stelogy et des formulaires ; adresses fictives `@example.com`.
 2. **Modèles** → importer un `.docx` (ou « Charger les 5 formulaires de référence »). Le fichier Rh10 est proposé en **deux** formulaires (RH9 + RH10).
 3. Ouvrir un modèle : décider les champs « Indéterminé ? », vérifier le circuit, cocher la confirmation, **Publier**. Onglets *Prévisualisation* (conditions testables) et *JSON*.
-4. **Employés** : renseigner les e-mails manquants (DRH, DAF…) — jamais déduits du Word.
-5. Se connecter en **Hugo Bernard** → **Ma signature** (dessin + mot de passe) → **Dossiers › Nouveau** → remplir, soumettre.
-6. Claire valide (ou refuse) → gel de la version + empreinte SHA-256 → invitation du 1er signataire.
+4. **Employés** : remplacer les adresses fictives par de vraies adresses (ou des boîtes jetables) si besoin — jamais déduites du Word.
+5. Se connecter en **Muriel COULANGES** (demandeuse) → **Ma signature** (dessin + mot de passe) → **Dossiers › Nouveau** → remplir, soumettre.
+6. Franck valide (ou refuse) → gel de la version + empreinte SHA-256 → invitation du 1er signataire.
 7. Chaque signataire signe dans l'app ou via son lien e-mail personnel (mot de passe de signature exigé). Un refus arrête le circuit.
 8. Dossier terminé → **Exporter en PDF**.
+
+Pour repartir de zéro (nouveaux comptes, aucun dossier) : arrêter l'application et supprimer `data/stelogy.db*`.
 
 ## Structure
 - `data/forms/*.json` — propositions structurées des 5 formulaires (champs, obligatoire/facultatif/indéterminé, explicite/déduit/incertain, conditions, circuit).
