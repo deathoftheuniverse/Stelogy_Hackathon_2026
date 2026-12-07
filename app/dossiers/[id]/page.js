@@ -4,6 +4,7 @@ import { requireUser, getT } from '@/lib/session';
 import { db, getDossier, getTemplate, getUser, listUsers, verifyEvents, sha256 } from '@/lib/db';
 import { canView } from '@/lib/queries';
 import NoAccess from '@/components/NoAccess';
+import ValidationBox from '@/components/ValidationBox';
 import { validateDossier, addComment, cancelDossier, resendInvite, deleteDossier } from '@/lib/actions';
 import ConfirmButton from '@/components/ConfirmButton';
 import { StatusBadge } from '@/components/Badge';
@@ -16,7 +17,8 @@ import { canEditDossier } from '@/lib/formlogic';
 
 const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['En attente de décision', 'Awaiting decision'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
-export default async function DossierPage({ params }) {
+export default async function DossierPage({ params, searchParams }) {
+  const sp = await searchParams;
   const u = await requireUser();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
@@ -54,16 +56,7 @@ export default async function DossierPage({ params }) {
       <div className="two">
         <div>
           {d.status === 'en_attente_validation' && validator?.id === u.id && (
-            <form action={validateDossier} className="card" style={{ borderColor: 'var(--primary)', borderWidth: 2 }}>
-              <h2>{L('Validation du formulaire', 'Form validation')}</h2>
-              <p className="small muted">{L('Aucune demande de signature n’est envoyée avant votre validation.', 'No signature request is sent before your approval.')}</p>
-              <input type="hidden" name="id" value={d.id} />
-              <input type="text" name="reason" placeholder={L('Motif (en cas de refus)', 'Reason (if rejecting)')} />
-              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                <button className="btn ok" name="decision" value="approve">✓ {t('approve')}</button>
-                <button className="btn danger" name="decision" value="reject">✕ {t('reject')}</button>
-              </div>
-            </form>
+            <ValidationBox id={d.id} lang={lang} approveLabel={t('approve')} rejectLabel={t('reject')} missingReason={!!sp?.motif} />
           )}
           {myStep && <SignBox lang={lang} step={{ id: myStep.id, ord: myStep.ord, role: myStep.role, kind: myStep.kind }} def={def} hasSignature={!!u.signature} signerName={myStep.signer_name} />}
           {editable ? (
