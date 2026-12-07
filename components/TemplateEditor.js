@@ -62,14 +62,21 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                     </div>
                     {f.type === 'choice' && (
                       <div className="small" style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <input type="text" value={f.options.join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].options = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} />
+                        <input type="text" key={`${f.id}-options`} defaultValue={(f.options || []).join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].options = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} />
                         <label style={{ whiteSpace: 'nowrap' }}><input type="checkbox" checked={!!f.multiple} onChange={(e) => upd((d) => { const x = d.sections[si].fields[fi]; x.multiple = e.target.checked; x.multipleConfirmed = true; })} /> {L('multiple', 'multiple')}</label>
                         {f.multipleCertainty === 'incertain' && !f.multipleConfirmed && (
                           <button className="btn ghost" style={{ padding: '4px 8px' }} onClick={() => upd((d) => { d.sections[si].fields[fi].multipleConfirmed = true; })}>{L('Confirmer', 'Confirm')}</button>)}
                       </div>
                     )}
                   </div>
-                  <select value={f.type} onChange={(e) => upd((d) => { d.sections[si].fields[fi].type = e.target.value; })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select>
+                  <select value={f.type} onChange={(e) => upd((d) => {
+                    const field = d.sections[si].fields[fi];
+                    field.type = e.target.value;
+                    if (field.type === 'choice') field.options ??= [];
+                    if (field.type === 'table' || field.type === 'rating') field.rows ??= ['Ligne 1'];
+                    if (field.type === 'table') field.columns ??= ['Valeur'];
+                    if (field.type === 'rating') field.scale ??= ['1', '2', '3', '4'];
+                  })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select>
                   <select value={f.required} style={f.required === 'indetermine' ? { borderColor: 'var(--warning)', background: 'var(--warn-bg)' } : {}}
                     onChange={(e) => upd((d) => { d.sections[si].fields[fi].required = e.target.value; })}>
                     <option value="obligatoire">{L('Obligatoire', 'Required')}</option><option value="facultatif">{L('Facultatif', 'Optional')}</option><option value="indetermine">{L('Indéterminé ?', 'Undetermined?')}</option>
@@ -89,7 +96,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
               {users.map((u) => <option key={u.id} value={u.id}>{u.name} — {u.email || L('e-mail manquant', 'missing e-mail')}</option>)}
             </select>
             {wf.orderNote && <p className="small muted">{wf.orderNote}</p>}
-            <p className="small muted">{L('Niveau : du bas de la hiérarchie (1) vers le Directeur général. Les étapes d’un même niveau sont signées en parallèle ; le niveau suivant démarre quand toutes ont signé. Un refus arrête le circuit et renvoie le dossier au RH.', 'Level: from the bottom of the hierarchy (1) up to the CEO. Steps on the same level are signed in parallel; the next level starts once all of them have signed. A refusal stops the workflow and sends the request back to HR.')}</p>
+            <p className="small muted">{L('Niveau : du bas de la hiérarchie (1) vers le Directeur général. Un seul signataire est invité à la fois. À niveau égal, les étapes suivent l’ordre de la liste. Un refus arrête le circuit et renvoie le dossier au RH.', 'Level: from the bottom of the hierarchy (1) up to the CEO. One signer is invited at a time. Steps on the same level follow list order. A refusal stops the workflow and sends the request back to HR.')}</p>
             {wf.steps.map((st, i) => (
               <div key={i} className="fieldrow" style={{ gridTemplateColumns: '40px 90px 1.2fr 1fr 1.6fr auto' }}>
                 <b>{i + 1}.</b>

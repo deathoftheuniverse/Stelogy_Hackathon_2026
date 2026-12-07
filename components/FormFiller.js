@@ -25,6 +25,9 @@ export default function FormFiller({ def, templateId, dossierId, initial = {}, i
     else router.push(r.redirect);
   }
 
+  const hiddenAttachmentErrors = def.sections.flatMap((section) => section.fields
+    .filter((f) => f.type === 'file' && errors[f.id] && (!matches(section.showIf, data) || !matches(f.showIf, data)))
+    .map((f) => ({ id: f.id, label: f.label, error: errors[f.id] })));
   const choose = def.workflow.steps.map((s, i) => [s, i]).filter(([s]) => s.assignee === 'choose');
   return (
     <div>
@@ -55,6 +58,7 @@ export default function FormFiller({ def, templateId, dossierId, initial = {}, i
           {errors._assignees && <div className="err">{errors._assignees}</div>}
         </div>
       )}
+      {hiddenAttachmentErrors.map((f) => <div key={f.id} className="err">{f.label} — {f.error}</div>)}
       {Object.values(errors).some(Boolean) && <div className="error-box">{L('Veuillez corriger les champs signalés.', 'Please correct the highlighted fields.')}</div>}
       <div style={{ display: 'flex', gap: 8 }}>
         {!preview && <button className="btn ghost" disabled={busy} onClick={() => go(false)}>{labels?.saveDraft || L('Enregistrer le brouillon', 'Save draft')}</button>}

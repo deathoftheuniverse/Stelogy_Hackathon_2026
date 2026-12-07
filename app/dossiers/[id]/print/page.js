@@ -11,7 +11,7 @@ export default async function PrintPage({ params }) {
   const { id } = await params;
   const d = getDossier(Number(id));
   if (!d || !canView(d, u) || d.status !== 'termine') notFound();
-  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
+  const steps = db().prepare('SELECT s.* FROM steps s WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
   return (
     <div className="card" style={{ maxWidth: 820 }}>
       <PrintButton lang={lang} />
@@ -21,7 +21,7 @@ export default async function PrintPage({ params }) {
       <h3>{L('Signatures', 'Signatures')}</h3>
       <table className="t"><tbody>
         {steps.map((s) => (
-          <tr key={s.id}><td><b>{s.role}</b><br />{s.uname}</td><td>{s.decided_at?.slice(0, 16).replace('T', ' ')}</td>
+          <tr key={s.id}><td><b>{s.role}</b><br />{s.signer_name}</td><td>{s.decided_at?.slice(0, 16).replace('T', ' ')}</td>
             <td>{s.signature && <img src={s.signature} style={{ height: 50 }} alt="" />}</td>
             <td className="small">{Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => `${k} : ${v === true ? L('oui', 'yes') : v === 'oui' ? L('oui', 'yes') : v === 'non' ? L('non', 'no') : v}`).join(', ')}</td></tr>
         ))}
