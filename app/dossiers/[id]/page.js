@@ -12,6 +12,7 @@ import DataView from '@/components/DataView';
 import DocHead from '@/components/DocHead';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
+import SignLinkQr from '@/components/SignLinkQr';
 import { show } from '@/lib/i18n';
 import { canEditDossier } from '@/lib/formlogic';
 
@@ -95,6 +96,7 @@ export default async function DossierPage({ params, searchParams }) {
                 <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
                   {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
+                  {u.role === 'admin' && s.status === 'invited' && s.id && <SignLinkQr stepId={s.id} lang={lang} />}
                 </span>
               </div>
             ))}
