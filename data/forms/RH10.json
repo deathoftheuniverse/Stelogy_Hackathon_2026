@@ -1,0 +1,47 @@
+{
+  "code": "RH10",
+  "title": "Évaluation de la formation",
+  "source": "Rh10 - Demande de formation.docx (partie 2/2)",
+  "linkedForms": ["RH9"],
+  "splitNote": "Le fichier source contient deux formulaires (RH9 et RH10) : séparation proposée, à confirmer.",
+  "sections": [
+    { "id": "salarie", "title": "Salarié et formation", "fields": [
+      { "id": "nom", "label": "Nom du salarié", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nom du Salarié" },
+      { "id": "prenom", "label": "Prénom du salarié", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Prénom du Salarié" },
+      { "id": "intitule_poste", "label": "Intitulé de poste", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Intitulé de poste :" },
+      { "id": "service", "label": "Service", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Service" },
+      { "id": "intitule_formation", "label": "Intitulé de la formation", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Intitulé de la formation" },
+      { "id": "type_formation", "label": "Type de formation", "type": "choice", "multiple": false, "options": ["Inter-Entreprise", "Intra-Entreprise", "E-Learning", "Formation Interne"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Type de formation ☐ Inter-Entreprise ☐ Intra-Entreprise ☐ E-Learning ☐ Formation Interne" },
+      { "id": "organisme", "label": "Organisme de formation", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Organisme de formation" },
+      { "id": "date_formation", "label": "Date de la formation", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date de la formation" }
+    ]},
+    { "id": "evaluation", "title": "Évaluation de la formation", "fields": [
+      { "id": "eval_environnement", "label": "Appréciations sur l’environnement de la formation", "type": "rating", "scale": ["Très insatisfait", "Insatisfait", "Satisfait", "Très satisfait"], "withRemarks": true,
+        "rows": ["L’accueil du centre de formation", "La salle de formation", "Les moyens matériels", "Le groupe (taille, niveau, ambiance)", "Le rythme de la formation", "La durée de la formation"],
+        "required": "indetermine", "certainty": "incertain", "sourceText": "APPRECIATIONS SUR L’ENVIRONNEMENT DE LA FORMATION" },
+      { "id": "eval_formation", "label": "Appréciations sur la formation", "type": "rating", "scale": ["Très insatisfait", "Insatisfait", "Satisfait", "Très satisfait"], "withRemarks": true,
+        "rows": ["Le contenu de la formation", "La structure de la formation", "Le formateur", "L’animation de la formation"],
+        "required": "indetermine", "certainty": "incertain", "sourceText": "APPRECIATIONS SUR LA FORMATION" },
+      { "id": "eval_globale", "label": "Évaluation globale", "type": "rating", "scale": ["Très insatisfait", "Insatisfait", "Satisfait", "Très satisfait"], "withRemarks": true, "rows": ["Évaluation globale"],
+        "required": "obligatoire", "certainty": "deduit", "sourceText": "Evaluation globale" }
+    ]},
+    { "id": "bilan", "title": "Bilan", "fields": [
+      { "id": "points_forts", "label": "Points forts", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Points forts" },
+      { "id": "points_ameliorer", "label": "Points à améliorer", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Points à améliorer" },
+      { "id": "attentes", "label": "La formation a-t-elle répondu à vos attentes ?", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "La formation a-t-elle répondu à vos attentes ?" },
+      { "id": "utile_travail", "label": "La formation va-t-elle vous servir dans votre travail ?", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "La formation va-t-elle vous servir dans votre travail ?" },
+      { "id": "commentaires", "label": "Commentaires complémentaires", "type": "textarea", "required": "facultatif", "certainty": "deduit", "sourceText": "Commentaires complémentaires :" }
+    ]}
+  ],
+  "workflow": {
+    "validator": { "role": "Gestionnaire RH", "name": null, "email": null, "certainty": "incertain", "sourceText": null },
+    "steps": [],
+    "orderCertainty": "incertain",
+    "orderNote": "Le document ne comporte aucun emplacement de signature : faut-il une signature pour l’évaluation ? (à confirmer, cf. §10 du cahier des charges)"
+  },
+  "uncertainties": [
+    "Aucun signataire dans le document : circuit à définir ou évaluation sans signature.",
+    "RH9 et RH10 : deux dossiers séparés ou deux étapes liées ? (à confirmer)",
+    "« Oui/Non » ou texte libre pour les questions d’attentes et d’utilité ? Proposé : texte libre."
+  ]
+}

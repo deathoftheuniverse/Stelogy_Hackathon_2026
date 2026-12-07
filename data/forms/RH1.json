@@ -1,0 +1,55 @@
+{
+  "code": "RH1",
+  "title": "Formulaire interne de demande de recrutement",
+  "source": "Rh1  Formulaire interne - demande de recrutement STELOGY.docx",
+  "linkedForms": [],
+  "sections": [
+    { "id": "poste", "title": "Poste", "fields": [
+      { "id": "date_demande", "label": "Date de la demande", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date de la demande :" },
+      { "id": "intitule_poste", "label": "Intitulé du poste", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Intitulé du poste :" },
+      { "id": "service", "label": "Service", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Service :" },
+      { "id": "manager", "label": "Manager", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Manager :" },
+      { "id": "localisation", "label": "Localisation du poste", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Localisation du poste :" },
+      { "id": "creation_poste", "label": "Création de poste", "type": "yesno", "required": "obligatoire", "certainty": "deduit", "sourceText": "Création de poste : ☐ Oui ☐ Non" },
+      { "id": "remplacement", "label": "Remplacement", "type": "yesno", "required": "obligatoire", "certainty": "deduit", "sourceText": "Remplacement : ☐ Oui ☐ Non" },
+      { "id": "nom_remplace", "label": "Nom de la personne remplacée", "type": "text", "required": "obligatoire", "certainty": "explicite", "showIf": { "field": "remplacement", "in": ["oui"] }, "sourceText": "Si oui, indiquer le nom de la personne remplacée :" },
+      { "id": "salaire_remplace", "label": "Salaire annuel de la personne remplacée", "type": "money", "required": "indetermine", "certainty": "incertain", "showIf": { "field": "remplacement", "in": ["oui"] }, "sourceText": "Salaire annuel de la personne remplacée :" }
+    ]},
+    { "id": "contrat", "title": "Contrat", "fields": [
+      { "id": "nature_contrat", "label": "Nature du contrat", "type": "choice", "multiple": false, "multipleCertainty": "deduit", "options": ["CDI", "CDD", "Intérim", "Alternance", "Stage"], "required": "obligatoire", "certainty": "deduit", "sourceText": "☐ CDI ☐ CDD – Durée : ☐ Intérim – Durée : ☐ Alternance ☐ Stage" },
+      { "id": "duree_contrat", "label": "Durée (CDD / Intérim)", "type": "text", "required": "obligatoire", "certainty": "deduit", "showIf": { "field": "nature_contrat", "in": ["CDD", "Intérim"] }, "sourceText": "CDD – Durée : / Intérim – Durée :" },
+      { "id": "date_integration", "label": "Date d’intégration", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date d’intégration :" },
+      { "id": "statut", "label": "Statut", "type": "choice", "multiple": false, "options": ["Cadre", "Non-cadre"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Statut : ☐ Cadre ☐ Non-cadre" }
+    ]},
+    { "id": "missions_profil", "title": "Missions et profil", "fields": [
+      { "id": "missions", "label": "Détail des missions", "type": "textarea", "required": "obligatoire", "certainty": "deduit", "sourceText": "Détail des missions :" },
+      { "id": "niveau_etudes", "label": "Niveau d’études / Diplômes", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Profil du candidat : Niveau d’études / Diplômes" },
+      { "id": "experience", "label": "Années d’expérience", "type": "text", "required": "indetermine", "certainty": "incertain", "sourceText": "Années d’expériences" },
+      { "id": "savoir_faire", "label": "Savoir-faire spécifique", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Savoir-faire spécifique" },
+      { "id": "outils", "label": "Outils bureautiques / Logiciels", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Outils bureautiques / Logiciels" },
+      { "id": "savoir_etre", "label": "Savoir être", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Savoir être" }
+    ]},
+    { "id": "remuneration", "title": "Rémunération", "fields": [
+      { "id": "salaire_fixe", "label": "Salaire fixe", "type": "money", "required": "obligatoire", "certainty": "deduit", "sourceText": "Salaire fixe :" },
+      { "id": "salaire_variable", "label": "Salaire variable", "type": "money", "required": "indetermine", "certainty": "incertain", "sourceText": "Salaire variable :" }
+    ]}
+  ],
+  "workflow": {
+    "validator": { "role": "Gestionnaire RH", "name": null, "email": "rh@stelogy.com", "certainty": "incertain", "sourceText": "Document à renvoyer à l’adresse : rh@stelogy.com" },
+    "steps": [
+      { "order": 1, "role": "Demandeur", "name": null, "email": null, "kind": "signature", "certainty": "explicite", "sourceText": "Nom du demandeur / Signature du demandeur" },
+      { "order": 2, "role": "Directeur", "name": null, "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation Directeur / Nom : / Signature Directeur" },
+      { "order": 3, "role": "DRH", "name": "Franck FANGUEIRO", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DRH Franck FANGUEIRO / Signature DRH" },
+      { "order": 4, "role": "DAF", "name": "Christophe MAISONNEUVE", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DAF Christophe MAISONNEUVE / Prévu au budget : ☐ / Signature DAF",
+        "decisionFields": [ { "id": "prevu_budget", "label": "Prévu au budget", "type": "checkbox", "required": "facultatif", "certainty": "incertain" } ] }
+    ],
+    "orderCertainty": "deduit",
+    "orderNote": "Ordre proposé d’après la disposition visuelle (gauche → droite) ; il ne démontre pas un ordre imposé."
+  },
+  "uncertainties": [
+    "Caractère obligatoire des rubriques du profil candidat et du salaire variable non établi par le document.",
+    "Les adresses e-mail des signataires ne figurent pas dans le document : à saisir.",
+    "Le Directeur n’est pas nommé : à désigner avant l’envoi de son étape.",
+    "Ordre de signature déduit de la mise en page."
+  ]
+}

@@ -1,0 +1,20 @@
+import { listUsers } from '@/lib/db';
+import { login } from '@/lib/actions';
+export default function Login() {
+  const users = listUsers();
+  return (
+    <div style={{ maxWidth: 520, margin: '60px auto' }}>
+      <div className="logo" style={{ fontSize: 34 }}>S<span style={{ color: '#E5D223' }}>t</span>elogy</div>
+      <p className="sub">HR Workspace — démo : choisissez un utilisateur (pas d’authentification réelle).</p>
+      {users.map((u) => (
+        <form key={u.id} action={login}>
+          <input type="hidden" name="uid" value={u.id} />
+          <button className="row" style={{ width: '100%', cursor: 'pointer', font: 'inherit' }}>
+            <span><b>{u.name}</b> <span className="muted">— {u.title}</span></span>
+            {u.role === 'admin' && <span className="badge b-info">Admin RH</span>}
+          </button>
+        </form>
+      ))}
+    </div>
+  );
+}
