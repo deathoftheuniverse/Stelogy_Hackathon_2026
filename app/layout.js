@@ -2,12 +2,15 @@ import './globals.css';
 import { canCreateProcesses, currentUser, getT, getTheme } from '@/lib/session';
 import { logout, setLang, setTheme } from '@/lib/actions';
 import Nav from '@/components/Nav';
+import { headers } from 'next/headers';
 
 export const metadata = { title: 'Stelogy — HR Workspace' };
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }) {
-  const u = await currentUser();
+  // Pages ouvertes depuis un e-mail (signature, réinitialisation) : sans menu, même connecté.
+  const bare = (await headers()).get('x-stelogy-bare') === '1';
+  const u = bare ? null : await currentUser();
   const { lang, t } = await getT();
   const theme = await getTheme();
   const items = [

@@ -20,6 +20,13 @@ Le compte principal RH utilise l’identifiant `hr@gmail.com`. Sur une nouvelle 
 
 Pour les notifications, configurer SMTP et définir `BASE_URL` avec l’adresse HTTPS de production. Copier `.env.example` en `.env.local` (clés d'IA, SMTP).
 
+## Démo en public (signature depuis un téléphone)
+Pour qu'une personne extérieure (ex. un membre du jury) reçoive une vraie invitation et signe depuis son téléphone :
+1. **E-mails réels** : `powershell -ExecutionPolicy Bypass -File scripts/smtp-setup.ps1` (Gmail : mot de passe d'application, https://myaccount.google.com/apppasswords ; le mot de passe est saisi masqué et reste dans `.env.local`). Redémarrer `npm run dev`.
+2. **Tunnel** : `winget install Cloudflare.cloudflared` (une fois), application démarrée, puis `powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1`. L'adresse `https://….trycloudflare.com` est écrite dans `BASE_URL` : les e-mails envoyés ensuite pointent vers le tunnel. Ctrl+C ferme le tunnel et remet `BASE_URL` en local.
+3. Depuis Internet, seules les pages ouvertes depuis un e-mail (`/sign/…`, réinitialisations) sont servies (`proxy.js`) ; l'application complète reste locale.
+4. **Première connexion** : un signataire dont le compte n'a jamais servi choisit d'abord son mot de passe depuis son lien personnel (compte activé, connecté), puis consulte et signe le document.
+
 ## Choix du modèle d'IA
 **Paramètres** (admin) : fournisseur, modèle, clé API, bouton « Tester ».
 - **Anthropic (Claude)** : `claude-opus-5-5` (par défaut), `claude-sonnet-5-5`, `claude-haiku-5-5`.
