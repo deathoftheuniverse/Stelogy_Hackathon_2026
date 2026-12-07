@@ -1,11 +1,14 @@
-import Link from 'next/link';
 import { requireUser, getT } from '@/lib/session';
 import { publishedTemplates } from '@/lib/templates';
 import { getTemplate, listUsers } from '@/lib/db';
 import FormFiller from '@/components/FormFiller';
+import NewDocCard from '@/components/NewDocCard';
+import { modelReady } from '@/lib/llm';
+import { seedReferenceTemplates } from '@/lib/fill';
 
 export default async function NewDossier({ searchParams }) {
   await requireUser();
+  seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const { template } = await searchParams;
@@ -15,9 +18,8 @@ export default async function NewDossier({ searchParams }) {
       <>
         <div className="crumb">Workspace / {t('documents')} / {t('newDossier')}</div>
         <h1>{t('newDossier')}</h1>
-        <p className="sub">{L('Choisissez un formulaire publié.', 'Choose a published form.')}</p>
-        {ts.length === 0 && <p className="muted">{L('Aucun modèle publié pour l’instant.', 'No published template yet.')}</p>}
-        {ts.map((x) => <Link key={x.id} className="row" href={`/dossiers/new?template=${x.id}`}><span><b>{x.code}</b> — {x.def.title}</span><span className="muted small">v{x.version}</span></Link>)}
+        <p className="sub">{L('Depuis un Word déjà rempli, avec l’IA, ou en saisie manuelle : le document s’ouvre ensuite dans le formulaire pour relecture.', 'From a filled Word file, with AI, or by manual entry: the document then opens in the form for review.')}</p>
+        <NewDocCard lang={lang} aiReady={modelReady()} templates={ts.map((x) => ({ id: x.id, code: x.code, title: x.def.title }))} />
       </>
     );
   }

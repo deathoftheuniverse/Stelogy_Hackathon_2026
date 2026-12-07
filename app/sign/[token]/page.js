@@ -1,6 +1,7 @@
 import { db, sha256, getDossier } from '@/lib/db';
 import DataView from '@/components/DataView';
 import SignBox from '@/components/SignBox';
+import DocHead from '@/components/DocHead';
 import { getL } from '@/lib/session';
 
 export const metadata = { referrer: 'no-referrer', robots: 'noindex' };
@@ -22,7 +23,7 @@ export default async function SignPage({ params }) {
       <h1>{d.frozen.title}</h1>
       <p className="sub">{L('Dossier', 'Request')} n°{d.id} · {L('version figée', 'frozen version')} · {L('empreinte', 'fingerprint')} <code>{d.frozen_hash.slice(0, 16)}…</code></p>
       <SignBox lang={lang} step={{ id: step.id, ord: step.ord, role: step.role, kind: step.kind }} def={d.frozen.def} token={token} signerName={step.signer_name} />
-      <div className="card"><DataView lang={lang} def={d.frozen.def} data={d.frozen.data} /></div>
+      <div className="paper"><DocHead code={d.frozen.code} title={d.frozen.title} /><DataView lang={lang} def={d.frozen.def} data={d.frozen.data} /></div>
     </>
   );
 }

@@ -2,10 +2,14 @@ import Link from 'next/link';
 import { requireUser, getT } from '@/lib/session';
 import { visibleDossiers } from '@/lib/queries';
 import { StatusBadge } from '@/components/Badge';
-import UploadCard from '@/components/UploadCard';
+import NewDocCard from '@/components/NewDocCard';
+import { publishedTemplates } from '@/lib/templates';
+import { modelReady } from '@/lib/llm';
+import { seedReferenceTemplates } from '@/lib/fill';
 
 export default async function Home() {
   const u = await requireUser();
+  seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const ds = visibleDossiers(u);
@@ -21,9 +25,7 @@ export default async function Home() {
         <div className="card"><div className="stat w">{pending}</div>{t('pending')}</div>
         <div className="card"><div className="stat s">{signed}</div>{t('signed')}</div>
       </div>
-      {u.role === 'admin'
-        ? <UploadCard lang={lang} labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
-        : <div className="card"><Link className="btn" href="/dossiers/new">+ {t('newDossier')}</Link></div>}
+      <NewDocCard lang={lang} aiReady={modelReady()} templates={publishedTemplates().map((x) => ({ id: x.id, code: x.code, title: x.def.title }))} />
       <h2 style={{ marginTop: 22 }}>{t('recent')}</h2>
       {ds.length === 0 && <p className="muted">{t('none')}</p>}
       {ds.slice(0, 6).map((d) => (

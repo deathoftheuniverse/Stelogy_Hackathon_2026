@@ -6,10 +6,11 @@ import { canView } from '@/lib/queries';
 import { validateDossier, addComment, cancelDossier, resendInvite } from '@/lib/actions';
 import { StatusBadge } from '@/components/Badge';
 import DataView from '@/components/DataView';
+import DocHead from '@/components/DocHead';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
 import { show } from '@/lib/i18n';
-import { stepLevel, canEditDossier } from '@/lib/formlogic';
+import { canEditDossier } from '@/lib/formlogic';
 
 const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['En attente de décision', 'Awaiting decision'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
@@ -65,10 +66,12 @@ export default async function DossierPage({ params }) {
                 {lastFail.refusals.map((r, i) => <div key={i}>✕ {r.role} — {r.name} : « {r.reason || '—'} »</div>)}
                 <div className="small" style={{ marginTop: 4 }}>{L('Modifiez le brouillon puis soumettez une nouvelle version : le circuit de signature repartira de zéro.', 'Edit the draft then submit a new version: the signature workflow will start again from scratch.')}</div></div>}
               {d.status === 'validation_refusee' && <div className="error-box">{L('La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).', 'Validation was refused. Correct the form and submit it again (new version).')}</div>}
-              <FormFiller lang={lang} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
+              {d.origin && <OriginNotice o={d.origin} L={L} users={users} />}
+              <FormFiller lang={lang} flags={Object.fromEntries((d.origin?.report || []).map((r) => [r.id, r]))} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
             </>
           ) : (
-            <div className="card">
+            <div className="paper">
+              <DocHead code={def.code} title={def.title} />
               {d.frozen && <p className="small muted" style={{ marginTop: 0 }}>🔒 {L('Version figée : les signataires ne peuvent que consulter, signer ou refuser.', 'Frozen version: signers can only view, sign or refuse.')}</p>}
               <DataView lang={lang} def={def} data={data} />
               {d.status === 'termine' && <Link className="btn dark noprint" href={`/dossiers/${d.id}/print`}>⇩ {t('pdf')}</Link>}
@@ -81,29 +84,16 @@ export default async function DossierPage({ params }) {
             <h2>{t('circuit')}</h2>
             <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {validator?.name || '?'}</span>
               <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? L('Validé', 'Approved') : d.status === 'validation_refusee' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
-            {(() => {
-              const list = steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, level: stepLevel(s, i), role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))
-                .sort((a, b) => a.level - b.level || a.ord - b.ord);
-              const levels = [...new Set(list.map((s) => s.level ?? s.ord))];
-              return levels.map((lv, li) => {
-                const grp = list.filter((s) => (s.level ?? s.ord) === lv);
-                return (
-                  <div key={lv} style={{ marginBottom: 6 }}>
-                    <div className="small muted" style={{ margin: '8px 0 4px' }}>{L('Niveau', 'Level')} {li + 1}</div>
-                    {grp.map((s) => (
-                      <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
-                        <span>{s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
-                          {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
-                        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                          <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
-                          {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                );
-              });
-            })()}
+            {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
+              <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
+                <span>{s.ord}. {s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
+                  {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
+                <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
+                  {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
+                </span>
+              </div>
+            ))}
             {u.role === 'admin' && !['termine', 'annule', 'signature_refusee'].includes(d.status) && (
               <form action={cancelDossier}><input type="hidden" name="id" value={d.id} /><button className="btn ghost small">{L('Annuler le dossier', 'Cancel the request')}</button></form>)}
           </div>
@@ -146,5 +136,21 @@ export default async function DossierPage({ params }) {
         </div>
       </div>
     </>
+  );
+}
+
+function OriginNotice({ o, L }) {
+  const c = (st) => o.report.filter((r) => r.status === st);
+  const check = c('check');
+  return (
+    <div className="notice">
+      <b>{o.mode === 'word' ? L(`Pré-rempli depuis « ${o.filename} »`, `Pre-filled from “${o.filename}”`) : L(`Pré-rempli par l’IA (${o.model})`, `Pre-filled by AI (${o.model})`)}</b>
+      {' — '}{c('ok').length} {L('rubriques reprises', 'fields copied')}, {check.length} {L('à vérifier', 'to check')}, {c('missing').length} {L('vides', 'empty')}.
+      {check.length > 0 && <ul style={{ margin: '6px 0 0' }}>{check.map((r) => <li key={r.id}>{r.label}{r.note ? ` : ${r.note}` : ''}</li>)}</ul>}
+      {o.signers?.length > 0 && <div style={{ marginTop: 6 }}>{L('Signataires indiqués dans le Word', 'Signers named in the Word file')} : {o.signers.map((s, i) => (
+        <span key={i}>{i > 0 && ' · '}{s.role} — {s.name} {s.userId ? <span className="badge b-success">{L('trouvé dans l’annuaire', 'found in directory')}</span> : <span className="badge b-warning">{L('absent de l’annuaire : à désigner', 'not in directory: assign')}</span>}</span>))}</div>}
+      {o.decisionFields?.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>{L('Les décisions des signataires', 'Signers’ decisions')} ({o.decisionFields.join(', ')}) {L('ne sont pas reprises : elles seront saisies au moment de la signature.', 'are not imported: they are entered at signing time.')}</div>}
+      <div className="small" style={{ marginTop: 6 }}>{L('Relisez, complétez puis soumettez : rien n’est envoyé avant votre soumission.', 'Review, complete, then submit: nothing is sent before you submit.')}</div>
+    </div>
   );
 }

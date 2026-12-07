@@ -1,6 +1,7 @@
 import { matches } from '@/lib/formlogic';
 function fmt(f, v, L) {
   if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return <span className="muted">—</span>;
+  if (f.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v.split('-').reverse().join('/');
   if (f.type === 'yesno') return v === 'oui' ? L('Oui', 'Yes') : L('Non', 'No');
   if (f.type === 'checkbox') return v ? L('Oui', 'Yes') : L('Non', 'No');
   if (Array.isArray(v)) return v.join(', ');
@@ -16,13 +17,14 @@ function fmt(f, v, L) {
 export default function DataView({ def, data, lang = 'fr' }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   return def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
-    <div key={s.id} style={{ marginBottom: 14 }}>
-      <h3>{s.title}</h3>
-      <table className="t"><tbody>
-        {s.fields.filter((f) => matches(f.showIf, data)).map((f) => (
-          <tr key={f.id}><td style={{ width: '38%', fontWeight: 600 }}>{f.label}</td><td>{fmt(f, data[f.id], L)}</td></tr>
-        ))}
-      </tbody></table>
+    <div key={s.id} className="doc-sec">
+      <div className="band">{s.title}</div>
+      {s.fields.filter((f) => matches(f.showIf, data)).map((f) => (
+        <div key={f.id} className={`doc-row${['table', 'rating'].includes(f.type) ? ' wide' : ''}`}>
+          <div className="doc-lab">{f.label}</div>
+          <div className="doc-val filled">{fmt(f, data[f.id], L)}</div>
+        </div>
+      ))}
     </div>
   ));
 }

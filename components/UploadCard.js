@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-export default function UploadCard({ labels, lang = 'fr' }) {
+export default function UploadCard({ labels, lang = 'fr', bare }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const ref = useRef();
   const router = useRouter();
@@ -19,9 +19,9 @@ export default function UploadCard({ labels, lang = 'fr' }) {
     if (j.ids.length === 1 && !j.warning) router.push(`/templates/${j.ids[0]}`);
     else router.refresh();
   }
+  const Wrap = bare ? ({ children }) => <>{children}</> : ({ children }) => <div className="card"><h2>✦ {labels.title}</h2>{children}</div>;
   return (
-    <div className="card">
-      <h2>✦ {labels.title}</h2>
+    <Wrap>
       <div className="drop">
         <div style={{ fontSize: 32 }}>⇪</div>
         <p style={{ fontWeight: 600, fontSize: 18, margin: '8px 0 4px' }}>{labels.upload}</p>
@@ -38,6 +38,6 @@ export default function UploadCard({ labels, lang = 'fr' }) {
           </div>
         )}
       </div>
-    </div>
+    </Wrap>
   );
 }

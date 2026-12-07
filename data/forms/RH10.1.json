@@ -1,0 +1,47 @@
+{
+  "code": "RH10.1",
+  "title": "Demande de formation",
+  "source": "Rh10 - Demande de formation.docx (partie 1/2)",
+  "linkedForms": ["RH10.2"],
+  "splitNote": "Le fichier source contient deux formulaires (RH10.1 et RH10.2) : séparation proposée, à confirmer.",
+  "sections": [
+    { "id": "salarie", "title": "Salarié", "fields": [
+      { "id": "nom_prenom", "label": "Nom / Prénom", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "NOM/Prénom :" },
+      { "id": "service", "label": "Service", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Service :" },
+      { "id": "fonctions", "label": "Fonctions", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Fonctions" }
+    ]},
+    { "id": "formation", "title": "Formation", "fields": [
+      { "id": "dispositif", "label": "Dispositif", "type": "choice", "multiple": false, "multipleCertainty": "incertain", "options": ["CPF", "Pro A", "Autre"], "required": "obligatoire", "certainty": "deduit", "sourceText": "Dispositif ☐ CPF ☐ Pro A ☐ Autre :" },
+      { "id": "dispositif_autre", "label": "Autre dispositif (préciser)", "type": "text", "required": "obligatoire", "certainty": "deduit", "showIf": { "field": "dispositif", "in": ["Autre"] }, "sourceText": "☐ Autre :" },
+      { "id": "intitule_formation", "label": "Intitulé de la formation", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Intitulé de la formation :" },
+      { "id": "programme", "label": "Programme de la formation (pièce jointe)", "type": "file", "accept": ".pdf,.docx", "required": "obligatoire", "certainty": "deduit", "sourceText": "(joindre le programme)" },
+      { "id": "organisme", "label": "Organisme de formation", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Organisme de formation :" },
+      { "id": "adresse_organisme", "label": "Adresse de l’organisme", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Adresse de l’organisme :" },
+      { "id": "cout", "label": "Coût de la formation", "type": "money", "required": "obligatoire", "certainty": "deduit", "sourceText": "Coût de la formation :" },
+      { "id": "nb_heures", "label": "Nombre d’heures de formation", "type": "number", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nombre d’heures de formation:" },
+      { "id": "pendant_temps_travail", "label": "Les heures se dérouleront pendant le temps de travail", "type": "yesno", "required": "indetermine", "certainty": "incertain", "sourceText": "Les heures de formation se dérouleront pendant le temps de travail :" },
+      { "id": "date_formation", "label": "Date de la formation", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "Date de la formation :" },
+      { "id": "motivations", "label": "Motivations concernant le choix de la formation", "type": "textarea", "required": "indetermine", "certainty": "incertain", "sourceText": "Motivations concernant le choix de la formation" },
+      { "id": "date_demande", "label": "Date de demande", "type": "date", "required": "obligatoire", "certainty": "deduit", "sourceText": "SIGNATURE DU SALARIE — Date de demande" }
+    ]}
+  ],
+  "workflow": {
+    "validator": { "role": "Gestionnaire RH", "name": null, "email": null, "certainty": "incertain", "sourceText": null },
+    "steps": [
+      { "order": 1, "role": "Salarié", "name": null, "email": null, "kind": "signature", "certainty": "explicite", "sourceText": "SIGNATURE DU SALARIE" },
+      { "order": 2, "role": "Responsable hiérarchique", "name": null, "email": null, "kind": "validation_signature", "certainty": "explicite", "sourceText": "SIGNATURE DU RESPONSABLE HIERARCHIQUE — Favorable ? ☐ Oui ☐ Non",
+        "decisionFields": [ { "id": "favorable", "label": "Favorable ?", "type": "yesno", "required": "obligatoire", "certainty": "deduit" } ] },
+      { "order": 3, "role": "Directeur", "name": null, "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation Directeur / Nom :" },
+      { "order": 4, "role": "DRH", "name": "Franck FANGUEIRO", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DRH Franck FANGUEIRO" },
+      { "order": 5, "role": "DAF", "name": "Rodolphe SCHOTT", "email": null, "kind": "validation_signature", "certainty": "deduit", "sourceText": "Validation DAF Rodolphe SCHOTT / Prévu au budget : ☐",
+        "decisionFields": [ { "id": "prevu_budget", "label": "Prévu au budget", "type": "checkbox", "required": "facultatif", "certainty": "incertain" } ] }
+    ],
+    "orderCertainty": "deduit",
+    "orderNote": "Ordre proposé d’après la disposition visuelle ; à confirmer."
+  },
+  "uncertainties": [
+    "Le DAF indiqué (Rodolphe SCHOTT) diffère de celui de RH1/RH8 (Christophe MAISONNEUVE) : à vérifier.",
+    "« Dispositif » : choix unique ou cumulable ? Proposé : unique (incertain).",
+    "Un avis « Non » du responsable hiérarchique doit-il arrêter le circuit ?"
+  ]
+}
