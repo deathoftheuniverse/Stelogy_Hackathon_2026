@@ -1,8 +1,8 @@
 import { matches } from '@/lib/formlogic';
-function fmt(f, v) {
+function fmt(f, v, L) {
   if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return <span className="muted">—</span>;
-  if (f.type === 'yesno') return v === 'oui' ? 'Oui' : 'Non';
-  if (f.type === 'checkbox') return v ? 'Oui' : 'Non';
+  if (f.type === 'yesno') return v === 'oui' ? L('Oui', 'Yes') : L('Non', 'No');
+  if (f.type === 'checkbox') return v ? L('Oui', 'Yes') : L('Non', 'No');
   if (Array.isArray(v)) return v.join(', ');
   if (f.type === 'money') return `${v} €`;
   if (f.type === 'file') return v.dataUrl ? <a href={v.dataUrl} download={v.name}>📎 {v.name}</a> : v.name;
@@ -13,13 +13,14 @@ function fmt(f, v) {
     <table className="t"><tbody>{f.rows.map((r) => <tr key={r}><td>{r}</td><td>{v[r]?.score || '—'}</td>{f.withRemarks && <td>{v[r]?.remark || ''}</td>}</tr>)}</tbody></table>);
   return String(v);
 }
-export default function DataView({ def, data }) {
+export default function DataView({ def, data, lang = 'fr' }) {
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   return def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
     <div key={s.id} style={{ marginBottom: 14 }}>
       <h3>{s.title}</h3>
       <table className="t"><tbody>
         {s.fields.filter((f) => matches(f.showIf, data)).map((f) => (
-          <tr key={f.id}><td style={{ width: '38%', fontWeight: 600 }}>{f.label}</td><td>{fmt(f, data[f.id])}</td></tr>
+          <tr key={f.id}><td style={{ width: '38%', fontWeight: 600 }}>{f.label}</td><td>{fmt(f, data[f.id], L)}</td></tr>
         ))}
       </tbody></table>
     </div>

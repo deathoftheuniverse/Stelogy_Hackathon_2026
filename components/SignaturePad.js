@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { saveSignature } from '@/lib/actions';
 
-export default function SignaturePad({ current }) {
+export default function SignaturePad({ current, lang = 'fr' }) {
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   const ref = useRef();
   const drawing = useRef(false);
   const [dirty, setDirty] = useState(false);
@@ -18,19 +19,19 @@ export default function SignaturePad({ current }) {
   async function save() {
     const dataUrl = ref.current.toDataURL('image/png');
     const r = await saveSignature({ dataUrl, password: pw });
-    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: 'Signature enregistrée.' }); setSaved(dataUrl); setPw(''); }
+    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: L('Signature enregistrée.', 'Signature saved.') }); setSaved(dataUrl); setPw(''); }
   }
   return (
     <div className="card">
-      {saved && <><h2>Signature actuelle</h2><img className="sigimg" style={{ height: 90 }} src={saved} alt="signature" /></>}
-      <h2 style={{ marginTop: 18 }}>{saved ? 'Remplacer ma signature' : 'Dessiner ma signature'}</h2>
+      {saved && <><h2>{L('Signature actuelle', 'Current signature')}</h2><img className="sigimg" style={{ height: 90 }} src={saved} alt="signature" /></>}
+      <h2 style={{ marginTop: 18 }}>{saved ? L('Remplacer ma signature', 'Replace my signature') : L('Dessiner ma signature', 'Draw my signature')}</h2>
       <canvas ref={ref} className="pad" width={500} height={180} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
-      <div><button className="btn ghost small" onClick={clear}>Effacer</button></div>
-      <label className="f">Mot de passe de signature (demandé à chaque signature)</label>
+      <div><button className="btn ghost small" onClick={clear}>{L('Effacer', 'Clear')}</button></div>
+      <label className="f">{L('Mot de passe de signature (demandé à chaque signature)', 'Signature password (asked at every signature)')}</label>
       <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" style={{ maxWidth: 320 }} />
       {msg?.error && <div className="err">{msg.error}</div>}
       {msg?.ok && <p style={{ color: '#15803D' }}>{msg.ok}</p>}
-      <div style={{ marginTop: 12 }}><button className="btn" disabled={!dirty} onClick={save}>Enregistrer</button></div>
+      <div style={{ marginTop: 12 }}><button className="btn" disabled={!dirty} onClick={save}>{L('Enregistrer', 'Save')}</button></div>
     </div>
   );
 }

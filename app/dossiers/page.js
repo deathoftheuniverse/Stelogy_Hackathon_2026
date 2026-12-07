@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/Badge';
 export default async function Dossiers() {
   const u = await requireUser();
   const { lang, t } = await getT();
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   const ds = visibleDossiers(u);
   return (
     <>

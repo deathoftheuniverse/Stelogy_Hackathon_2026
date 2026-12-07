@@ -7,6 +7,7 @@ import UploadCard from '@/components/UploadCard';
 export default async function Home() {
   const u = await requireUser();
   const { lang, t } = await getT();
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   const ds = visibleDossiers(u);
   const pending = ds.filter((d) => ['en_attente_validation', 'en_signature'].includes(d.status)).length;
   const signed = ds.filter((d) => d.status === 'termine').length;
@@ -21,7 +22,7 @@ export default async function Home() {
         <div className="card"><div className="stat s">{signed}</div>{t('signed')}</div>
       </div>
       {u.role === 'admin'
-        ? <UploadCard labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
+        ? <UploadCard lang={lang} labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
         : <div className="card"><Link className="btn" href="/dossiers/new">+ {t('newDossier')}</Link></div>}
       <h2 style={{ marginTop: 22 }}>{t('recent')}</h2>
       {ds.length === 0 && <p className="muted">{t('none')}</p>}

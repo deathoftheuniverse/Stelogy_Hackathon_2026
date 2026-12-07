@@ -8,12 +8,14 @@ import { StatusBadge } from '@/components/Badge';
 import DataView from '@/components/DataView';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
+import { show } from '@/lib/i18n';
 
-const STEP = { waiting: ['En attente', 'muted'], invited: ['Invité', 'warning'], signed: ['Signé', 'success'], refused: ['Refusé', 'error'], cancelled: ['Annulé', 'muted'] };
+const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['Invité', 'Invited'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
 export default async function DossierPage({ params }) {
   const u = await requireUser();
   const { lang, t } = await getT();
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   const { id } = await params;
   const d = getDossier(Number(id));
   if (!d || !canView(d, u)) notFound();
@@ -35,33 +37,33 @@ export default async function DossierPage({ params }) {
     <>
       <div className="crumb">Workspace / {t('documents')} / n°{d.id}</div>
       <h1>{def.title} <StatusBadge status={d.status} lang={lang} /></h1>
-      <p className="sub">{tpl.code} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · version du dossier : {d.version}
-        {d.frozen && <> · figé le {d.frozen.frozenAt.slice(0, 16).replace('T', ' ')} · empreinte <code>{d.frozen_hash.slice(0, 16)}…</code></>}</p>
+      <p className="sub">{tpl.code} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · {L('version du dossier', 'request version')} : {d.version}
+        {d.frozen && <> · {L('figé le', 'frozen on')} {d.frozen.frozenAt.slice(0, 16).replace('T', ' ')} · {L('empreinte', 'fingerprint')} <code>{d.frozen_hash.slice(0, 16)}…</code></>}</p>
 
       <div className="two">
         <div>
           {d.status === 'en_attente_validation' && validator?.id === u.id && (
             <form action={validateDossier} className="card" style={{ borderColor: '#FFEA27', borderWidth: 2 }}>
-              <h2>Validation du formulaire</h2>
-              <p className="small muted">Aucune demande de signature n’est envoyée avant votre validation.</p>
+              <h2>{L('Validation du formulaire', 'Form validation')}</h2>
+              <p className="small muted">{L('Aucune demande de signature n’est envoyée avant votre validation.', 'No signature request is sent before your approval.')}</p>
               <input type="hidden" name="id" value={d.id} />
-              <input type="text" name="reason" placeholder="Motif (en cas de refus)" />
+              <input type="text" name="reason" placeholder={L('Motif (en cas de refus)', 'Reason (if rejecting)')} />
               <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                 <button className="btn ok" name="decision" value="approve">✓ {t('approve')}</button>
                 <button className="btn danger" name="decision" value="reject">✕ {t('reject')}</button>
               </div>
             </form>
           )}
-          {myStep && <SignBox step={{ ...myStep }} def={tpl.def} hasSignature={!!u.signature} />}
+          {myStep && <SignBox lang={lang} step={{ ...myStep }} def={tpl.def} hasSignature={!!u.signature} />}
           {editable ? (
             <>
-              {d.status === 'validation_refusee' && <div className="error-box">La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).</div>}
-              <FormFiller def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
+              {d.status === 'validation_refusee' && <div className="error-box">{L('La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).', 'Validation was refused. Correct the form and submit it again (new version).')}</div>}
+              <FormFiller lang={lang} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
             </>
           ) : (
             <div className="card">
-              {d.frozen && <p className="small muted" style={{ marginTop: 0 }}>🔒 Version figée : les signataires ne peuvent que consulter, signer ou refuser.</p>}
-              <DataView def={def} data={data} />
+              {d.frozen && <p className="small muted" style={{ marginTop: 0 }}>🔒 {L('Version figée : les signataires ne peuvent que consulter, signer ou refuser.', 'Frozen version: signers can only view, sign or refuse.')}</p>}
+              <DataView lang={lang} def={def} data={data} />
               {d.status === 'termine' && <Link className="btn dark noprint" href={`/dossiers/${d.id}/print`}>⇩ {t('pdf')}</Link>}
             </div>
           )}
@@ -71,19 +73,19 @@ export default async function DossierPage({ params }) {
           <div className="card">
             <h2>{t('circuit')}</h2>
             <div className="row" style={{ marginBottom: 6 }}><span>0. Validation — {validator?.name || '?'}</span>
-              <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? 'Validé' : d.status === 'validation_refusee' ? 'Refusé' : 'En attente'}</span></div>
-            {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? 'demandeur' : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
+              <span className={`badge b-${d.frozen ? 'success' : d.status === 'validation_refusee' ? 'error' : 'muted'}`}>{d.frozen ? L('Validé', 'Approved') : d.status === 'validation_refusee' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
+            {(steps.length ? steps : tpl.def.workflow.steps.map((s, i) => ({ ord: i + 1, role: s.role, status: 'waiting', uname: s.assignee === 'requester' ? L('demandeur', 'requester') : s.userId ? users.find((x) => x.id === s.userId)?.name : users.find((x) => x.id === Number(d.assignees[i]))?.name }))).map((s) => (
               <div key={s.ord} className="row" style={{ marginBottom: 6 }}>
                 <span>{s.ord}. {s.role} — {s.uname || '?'}{s.decided_at && <div className="small muted">{s.decided_at.slice(0, 16).replace('T', ' ')}</div>}
                   {s.signature && <div><img className="sigimg" src={s.signature} alt="signature" /></div>}</span>
                 <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0]}</span>
-                  {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title="Renvoyer l’invitation">↻</button></form>}
+                  <span className={`badge b-${STEP[s.status][1]}`}>{STEP[s.status][0][lang === 'en' ? 1 : 0]}</span>
+                  {u.role === 'admin' && s.status === 'invited' && s.id && <form action={resendInvite}><input type="hidden" name="stepId" value={s.id} /><button className="btn ghost small" title={L('Renvoyer l’invitation', 'Resend the invitation')}>↻</button></form>}
                 </span>
               </div>
             ))}
             {u.role === 'admin' && !['termine', 'annule', 'signature_refusee'].includes(d.status) && (
-              <form action={cancelDossier}><input type="hidden" name="id" value={d.id} /><button className="btn ghost small">Annuler le dossier</button></form>)}
+              <form action={cancelDossier}><input type="hidden" name="id" value={d.id} /><button className="btn ghost small">{L('Annuler le dossier', 'Cancel the request')}</button></form>)}
           </div>
 
           <div className="card">
@@ -97,8 +99,8 @@ export default async function DossierPage({ params }) {
             <div className="tl">
               {[...events].reverse().map((e) => (
                 <div key={e.id} className="ev">
-                  <div className="small muted">{e.created_at.slice(0, 16).replace('T', ' ')} · {e.actor_label}</div>
-                  <div>{e.type === 'commentaire' ? <>💬 {e.message}</> : <b>{e.message}</b>}</div>
+                  <div className="small muted">{e.created_at.slice(0, 16).replace('T', ' ')} · {e.actor_label === 'Système' ? L('Système', 'System') : e.actor_label}</div>
+                  <div>{e.type === 'commentaire' ? <>💬 {e.message}</> : <b>{show(e.message, lang)}</b>}</div>
                 </div>
               ))}
             </div>

@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import FieldInput from './FieldInput';
 import { decideStep } from '@/lib/actions';
 
-export default function SignBox({ step, def, token, hasSignature, signerName }) {
+export default function SignBox({ step, def, token, hasSignature, signerName, lang = 'fr' }) {
+  const L = (fr, en) => (lang === 'en' ? en : fr);
   const tplStep = def.workflow.steps[step.ord - 1] || {};
   const [pw, setPw] = useState('');
   const [reason, setReason] = useState('');
@@ -17,26 +18,26 @@ export default function SignBox({ step, def, token, hasSignature, signerName }) 
     const r = await decideStep({ stepId: step.id, token, password: pw, decision, decisionData: dec, reason });
     setBusy(false);
     if (r.error) setMsg({ error: r.error });
-    else { setMsg({ ok: decision === 'sign' ? 'Signature enregistrée. Merci !' : 'Refus enregistré.' }); if (!token) router.refresh(); }
+    else { setMsg({ ok: decision === 'sign' ? L('Signature enregistrée. Merci !', 'Signature recorded. Thank you!') : L('Refus enregistré.', 'Refusal recorded.') }); if (!token) router.refresh(); }
   }
   if (msg?.ok) return <div className="card" style={{ borderColor: '#15803D' }}><b>{msg.ok}</b></div>;
   return (
     <div className="card" style={{ borderColor: '#FFEA27', borderWidth: 2 }}>
-      <h2>Votre décision — {step.role}</h2>
-      <p className="small">{signerName ? `Signataire attendu : ${signerName}. ` : ''}Action attendue : <b>{step.kind === 'validation_signature' ? 'valider et signer' : 'signer'}</b> la version figée ci-dessous.
-        « Signer » appose votre signature enregistrée et transmet le dossier à l’étape suivante ; « Refuser » arrête le circuit et informe le demandeur.</p>
+      <h2>{L('Votre décision', 'Your decision')} — {step.role}</h2>
+      <p className="small">{signerName ? L(`Signataire attendu : ${signerName}. `, `Expected signer: ${signerName}. `) : ''}{L('Action attendue :', 'Expected action:')} <b>{step.kind === 'validation_signature' ? L('valider et signer', 'approve and sign') : L('signer', 'sign')}</b> {L('la version figée ci-dessous.', 'the frozen version below.')}
+        {L('« Signer » appose votre signature enregistrée et transmet le dossier à l’étape suivante ; « Refuser » arrête le circuit et informe le demandeur.', '“Sign” applies your saved signature and passes the request to the next step; “Refuse” stops the workflow and notifies the requester.')}</p>
       {(tplStep.decisionFields || []).map((f) => (
-        <div key={f.id}><label className="f">{f.label}</label><FieldInput f={f} value={dec[f.id]} onChange={(id, v) => setDec({ ...dec, [id]: v })} /></div>
+        <div key={f.id}><label className="f">{f.label}</label><FieldInput lang={lang} f={f} value={dec[f.id]} onChange={(id, v) => setDec({ ...dec, [id]: v })} /></div>
       ))}
-      {!hasSignature && <div className="notice">Vous n’avez pas encore de signature enregistrée. <a href="/signatures">Créez-la ici</a>, puis revenez sur cette page.</div>}
-      <label className="f">Mot de passe de signature</label>
+      {!hasSignature && <div className="notice">{L('Vous n’avez pas encore de signature enregistrée.', 'You have no saved signature yet.')} <a href="/signatures">{L('Créez-la ici', 'Create it here')}</a>{L(', puis revenez sur cette page.', ', then come back to this page.')}</div>}
+      <label className="f">{L('Mot de passe de signature', 'Signature password')}</label>
       <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
-      <label className="f">Motif (facultatif, en cas de refus)</label>
+      <label className="f">{L('Motif (facultatif, en cas de refus)', 'Reason (optional, if refusing)')}</label>
       <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
       {msg?.error && <div className="error-box" style={{ marginTop: 10 }}>{msg.error}</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <button className="btn ok" disabled={busy || !hasSignature || !pw} onClick={() => go('sign')}>✍ Signer</button>
-        <button className="btn danger" disabled={busy} onClick={() => go('refuse')}>✕ Refuser</button>
+        <button className="btn ok" disabled={busy || !hasSignature || !pw} onClick={() => go('sign')}>✍ {L('Signer', 'Sign')}</button>
+        <button className="btn danger" disabled={busy} onClick={() => go('refuse')}>✕ {L('Refuser', 'Refuse')}</button>
       </div>
     </div>
   );
