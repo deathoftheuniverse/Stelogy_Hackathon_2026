@@ -14,8 +14,10 @@ function fmt(f, v, L) {
     <table className="t"><tbody>{f.rows.map((r) => <tr key={r}><td>{r}</td><td>{v[r]?.score || '—'}</td>{f.withRemarks && <td>{v[r]?.remark || ''}</td>}</tr>)}</tbody></table>);
   return String(v);
 }
-export default function DataView({ def, data, lang = 'fr' }) {
-  const L = (fr, en) => (lang === 'en' ? en : fr);
+// Le contenu du document est toujours rendu dans la langue du formulaire (def.lang, français par défaut),
+// indépendamment de la langue de l'interface.
+export default function DataView({ def, data }) {
+  const L = (fr, en) => ((def.lang || 'fr') === 'en' ? en : fr);
   return def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
     <div key={s.id} className="doc-sec">
       <div className="band">{s.title}</div>

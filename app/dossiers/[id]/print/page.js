@@ -13,28 +13,30 @@ export default async function PrintPage({ params }) {
   const d = getDossier(Number(id));
   if (!d || !canView(d, u) || d.status !== 'termine') notFound();
   const steps = db().prepare('SELECT s.* FROM steps s WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
+  // Contenu du document : langue du formulaire ; seuls les boutons suivent la langue de l'interface.
+  const D = (fr, en) => ((d.frozen.def.lang || 'fr') === 'en' ? en : fr);
   const labelOf = (k) => (d.frozen.def.workflow.steps.flatMap((x) => x.decisionFields || []).find((f) => f.id === k)?.label || k);
   return (
     <div style={{ maxWidth: 860 }}>
       <PrintButton lang={lang} />
       <div className="paper">
-        <DocHead code={d.frozen.code} title={d.frozen.title} meta={<>{d.frozen.code} v{d.frozen.templateVersion} · {L('dossier', 'request')} n°{d.id} · version {d.frozen.dossierVersion} {L('figée le', 'frozen on')} {d.frozen.frozenAt.slice(0, 10)} · SHA-256 <code>{d.frozen_hash.slice(0, 16)}…</code></>} />
-        <DataView lang={lang} def={d.frozen.def} data={d.frozen.data} />
+        <DocHead code={d.frozen.code} title={d.frozen.title} meta={<>{d.frozen.code} v{d.frozen.templateVersion} · {D('dossier', 'request')} n°{d.id} · version {d.frozen.dossierVersion} {D('figée le', 'frozen on')} {d.frozen.frozenAt.slice(0, 10).split('-').reverse().join('/')}</>} />
+        <DataView def={d.frozen.def} data={d.frozen.data} />
         <div className="doc-sec">
-          <div className="band">{L('Validation et signatures', 'Approval and signatures')}</div>
+          <div className="band">{D('Validation et signatures', 'Approval and signatures')}</div>
           <div className="sig-grid" style={{ border: 0 }}>
             {steps.map((s, i) => (
               <div key={s.id} className={`sig-cell sig-c${i % 5}`}>
                 <b>{s.role}</b>
                 <div style={{ textAlign: 'center' }}>{s.signer_name}</div>
-                <div style={{ textAlign: 'center', margin: '8px 0' }}><span className={`badge b-${s.status === 'signed' ? 'success' : s.status === 'refused' ? 'error' : 'muted'}`}>{s.status === 'signed' ? L('✓ Signé', '✓ Signed') : s.status === 'refused' ? L('Refusé', 'Refused') : L('En attente', 'Waiting')}</span></div>
-                <div className="small muted" style={{ textAlign: 'center' }}>{s.decided_at?.slice(0, 16).replace('T', ' ')}</div>
-                {Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => <div key={k} className="small" style={{ textAlign: 'center' }}>{labelOf(k)} : {v === true || v === 'oui' ? L('oui', 'yes') : v === false || v === 'non' ? L('non', 'no') : String(v)}</div>)}
+                <div style={{ textAlign: 'center', margin: '8px 0' }}><span className={`badge b-${s.status === 'signed' ? 'success' : s.status === 'refused' ? 'error' : 'muted'}`}>{s.status === 'signed' ? D('✓ Signé', '✓ Signed') : s.status === 'refused' ? D('Refusé', 'Refused') : D('En attente', 'Waiting')}</span></div>
+                <div className="small muted" style={{ textAlign: 'center' }}>{s.decided_at && `${s.decided_at.slice(0, 10).split('-').reverse().join('/')} ${s.decided_at.slice(11, 16)}`}</div>
+                {Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => <div key={k} className="small" style={{ textAlign: 'center' }}>{labelOf(k)} : {v === true || v === 'oui' ? D('oui', 'yes') : v === false || v === 'non' ? D('non', 'no') : String(v)}</div>)}
               </div>
             ))}
           </div>
         </div>
-        <p className="small muted" style={{ marginTop: 10 }}>{L('Empreinte SHA-256 de la version figée', 'SHA-256 fingerprint of the frozen version')} : <code style={{ wordBreak: 'break-all' }}>{d.frozen_hash}</code></p>
+        <p className="muted" style={{ marginTop: 14, fontSize: 9, textAlign: 'right' }}>{D('Contrôle d’intégrité', 'Integrity check')} : <code style={{ fontSize: 9 }}>{d.frozen_hash}</code></p>
       </div>
     </div>
   );

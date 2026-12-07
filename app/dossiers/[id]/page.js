@@ -85,7 +85,7 @@ export default async function DossierPage({ params }) {
             <div className="paper">
               <DocHead code={def.code} title={def.title} />
               {d.frozen && <p className="small muted" style={{ marginTop: 0 }}>🔒 {L('Version figée : les signataires ne peuvent que consulter, signer ou refuser.', 'Frozen version: signers can only view, sign or refuse.')}</p>}
-              <DataView lang={lang} def={def} data={data} />
+              <DataView def={def} data={data} />
               {d.status === 'termine' && <Link className="btn dark noprint" href={`/dossiers/${d.id}/print`}>⇩ {t('pdf')}</Link>}
             </div>
           )}
