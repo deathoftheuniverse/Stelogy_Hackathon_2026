@@ -12,7 +12,7 @@ export default async function PrintPage({ params }) {
   const { id } = await params;
   const d = getDossier(Number(id));
   if (!d || !canView(d, u) || d.status !== 'termine') notFound();
-  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
+  const steps = db().prepare('SELECT s.* FROM steps s WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
   const labelOf = (k) => (d.frozen.def.workflow.steps.flatMap((x) => x.decisionFields || []).find((f) => f.id === k)?.label || k);
   return (
     <div style={{ maxWidth: 860 }}>
@@ -26,7 +26,7 @@ export default async function PrintPage({ params }) {
             {steps.map((s, i) => (
               <div key={s.id} className={`sig-cell sig-c${i % 5}`}>
                 <b>{s.role}</b>
-                <div style={{ textAlign: 'center' }}>{s.uname}</div>
+                <div style={{ textAlign: 'center' }}>{s.signer_name}</div>
                 {s.signature && <img src={s.signature} alt="" />}
                 <div className="small muted" style={{ textAlign: 'center' }}>{s.decided_at?.slice(0, 16).replace('T', ' ')}</div>
                 {Object.entries(JSON.parse(s.decision || '{}')).map(([k, v]) => <div key={k} className="small" style={{ textAlign: 'center' }}>{labelOf(k)} : {v === true || v === 'oui' ? L('oui', 'yes') : v === false || v === 'non' ? L('non', 'no') : String(v)}</div>)}

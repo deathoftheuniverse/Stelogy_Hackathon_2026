@@ -75,7 +75,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                     )}
                     {f.type === 'choice' && (
                       <div className="small" style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <input type="text" value={f.options.join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].options = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} />
+                        <input type="text" key={`${f.id}-options`} defaultValue={(f.options || []).join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].options = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} />
                         <label style={{ whiteSpace: 'nowrap' }}><input type="checkbox" checked={!!f.multiple} onChange={(e) => upd((d) => { const x = d.sections[si].fields[fi]; x.multiple = e.target.checked; x.multipleConfirmed = true; })} /> {L('multiple', 'multiple')}</label>
                         {f.multipleCertainty === 'incertain' && !f.multipleConfirmed && (
                           <button className="btn ghost" style={{ padding: '4px 8px' }} onClick={() => upd((d) => { d.sections[si].fields[fi].multipleConfirmed = true; })}>{L('Confirmer', 'Confirm')}</button>)}

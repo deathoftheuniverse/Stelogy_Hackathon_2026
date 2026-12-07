@@ -1,4 +1,4 @@
-import { db, sha256, getDossier, getUser } from '@/lib/db';
+import { db, sha256, getDossier } from '@/lib/db';
 import DataView from '@/components/DataView';
 import SignBox from '@/components/SignBox';
 import DocHead from '@/components/DocHead';
@@ -18,12 +18,11 @@ export default async function SignPage({ params }) {
   if (!step || step.status !== 'invited') return wrap(<div className="error-box">{L('Ce lien n’est plus valide (déjà utilisé, révoqué ou inconnu).', 'This link is no longer valid (already used, revoked or unknown).')}</div>);
   if (new Date(step.token_expires) < new Date()) return wrap(<div className="error-box">{L('Ce lien a expiré. Demandez un nouvel envoi aux RH.', 'This link has expired. Ask HR to send a new one.')}</div>);
   const d = getDossier(step.dossier_id);
-  const signer = getUser(step.user_id);
   return wrap(
     <>
       <h1>{d.frozen.title}</h1>
       <p className="sub">{L('Dossier', 'Request')} n°{d.id} · {L('version figée', 'frozen version')} · {L('empreinte', 'fingerprint')} <code>{d.frozen_hash.slice(0, 16)}…</code></p>
-      <SignBox lang={lang} step={{ ...step }} def={d.frozen.def} token={token} hasSignature={!!signer.signature} signerName={signer.name} />
+      <SignBox lang={lang} step={{ id: step.id, ord: step.ord, role: step.role, kind: step.kind }} def={d.frozen.def} token={token} signerName={step.signer_name} />
       <div className="paper"><DocHead code={d.frozen.code} title={d.frozen.title} /><DataView lang={lang} def={d.frozen.def} data={d.frozen.data} /></div>
     </>
   );

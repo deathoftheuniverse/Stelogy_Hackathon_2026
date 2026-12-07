@@ -13,7 +13,7 @@ import SignBox from '@/components/SignBox';
 import { show } from '@/lib/i18n';
 import { canEditDossier } from '@/lib/formlogic';
 
-const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['Invité', 'Invited'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
+const STEP = { waiting: [['En attente', 'Waiting'], 'muted'], invited: [['En attente de décision', 'Awaiting decision'], 'warning'], signed: [['Signé', 'Signed'], 'success'], refused: [['Refusé', 'Refused'], 'error'], cancelled: [['Annulé', 'Cancelled'], 'muted'] };
 
 export default async function DossierPage({ params }) {
   const u = await requireUser();
@@ -25,9 +25,9 @@ export default async function DossierPage({ params }) {
   const tpl = getTemplate(d.template_id);
   const def = d.frozen?.def || tpl.def;
   const data = d.frozen?.data || d.data;
-  const steps = db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
+  const steps = db().prepare('SELECT s.*, s.signer_name AS uname FROM steps s WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, d.attempt || 1);
   const attempts = db().prepare('SELECT * FROM attempts WHERE dossier_id = ? ORDER BY attempt DESC').all(d.id).map((a) => ({ ...a, refusals: JSON.parse(a.refusals || '[]'), frozen: a.frozen ? JSON.parse(a.frozen) : null,
-    steps: db().prepare('SELECT s.*, u.name AS uname FROM steps s LEFT JOIN users u ON u.id = s.user_id WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, a.attempt) }));
+    steps: db().prepare('SELECT s.*, s.signer_name AS uname FROM steps s WHERE dossier_id = ? AND attempt = ? ORDER BY level, ord').all(d.id, a.attempt) }));
   const events = db().prepare('SELECT * FROM events WHERE dossier_id = ? ORDER BY id').all(d.id);
   const versions = db().prepare('SELECT version, hash, created_at FROM versions WHERE dossier_id = ? ORDER BY version DESC').all(d.id);
   const chainOk = verifyEvents(d.id);
@@ -60,7 +60,7 @@ export default async function DossierPage({ params }) {
               </div>
             </form>
           )}
-          {myStep && <SignBox lang={lang} step={{ ...myStep }} def={tpl.def} hasSignature={!!u.signature} />}
+          {myStep && <SignBox lang={lang} step={{ id: myStep.id, ord: myStep.ord, role: myStep.role, kind: myStep.kind }} def={def} hasSignature={!!u.signature} signerName={myStep.signer_name} />}
           {editable ? (
             <>
               {d.status === 'retour_rh' && lastFail && <div className="error-box"><b>{L(`La version ${lastFail.version} a été refusée et archivée.`, `Version ${lastFail.version} was refused and archived.`)}</b>
