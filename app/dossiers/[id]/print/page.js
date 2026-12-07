@@ -17,7 +17,7 @@ export default async function PrintPage({ params }) {
   const D = (fr, en) => ((d.frozen.def.lang || 'fr') === 'en' ? en : fr);
   const labelOf = (k) => (d.frozen.def.workflow.steps.flatMap((x) => x.decisionFields || []).find((f) => f.id === k)?.label || k);
   return (
-    <div style={{ maxWidth: 860 }}>
+    <div className="signed-form" style={{ maxWidth: 860 }}>
       <PrintButton lang={lang} />
       <div className="paper">
         <DocHead code={d.frozen.code} title={d.frozen.title} meta={<>{d.frozen.code} v{d.frozen.templateVersion} · {D('dossier', 'request')} n°{d.id} · version {d.frozen.dossierVersion} {D('figée le', 'frozen on')} {d.frozen.frozenAt.slice(0, 10).split('-').reverse().join('/')}</>} />
