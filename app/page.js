@@ -5,9 +5,11 @@ import { StatusBadge } from '@/components/Badge';
 import NewDocCard from '@/components/NewDocCard';
 import { publishedTemplates } from '@/lib/templates';
 import { modelReady } from '@/lib/llm';
+import { seedReferenceTemplates } from '@/lib/fill';
 
 export default async function Home() {
   const u = await requireUser();
+  seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const ds = visibleDossiers(u);

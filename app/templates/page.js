@@ -4,10 +4,12 @@ import { listTemplates } from '@/lib/templates';
 import { loadExamples } from '@/lib/actions';
 import NewTemplateCard from '@/components/NewTemplateCard';
 import { modelReady } from '@/lib/llm';
+import { seedReferenceTemplates } from '@/lib/fill';
 
 const ST = { draft: [['Brouillon', 'Draft'], 'warning'], published: [['Publié', 'Published'], 'success'], archived: [['Archivé', 'Archived'], 'muted'] };
 export default async function Templates() {
   await requireAdmin();
+  seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const ts = listTemplates();

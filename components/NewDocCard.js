@@ -24,7 +24,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
     const res = await fetch('/api/fill', { method: 'POST', body: fd });
     const j = await res.json();
     if (!res.ok) return setState({ error: j.error });
-    if (j.items.length === 1 && !j.errors?.length) return router.push(`/dossiers/${j.items[0].id}`);
+    if (j.items.length === 1 && !j.errors?.length && !j.items[0].autoPublished) return router.push(`/dossiers/${j.items[0].id}`);
     setState({ result: j });
     router.refresh();
   }
@@ -45,7 +45,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
         <TabBtn id="ai">✦ {L('Avec l’IA', 'With AI')}</TabBtn>
         <TabBtn id="manual">✎ {L('Saisie manuelle', 'Manual entry')}</TabBtn>
       </div>
-      {templates.length === 0 && <div className="notice">{L('Aucun modèle publié : créez et publiez d’abord un modèle (menu Modèles).', 'No published template: create and publish a template first (Templates menu).')}</div>}
+      {templates.length === 0 && tab !== 'word' && <div className="notice">{L('Aucun modèle publié : créez et publiez d’abord un modèle (menu Modèles).', 'No published template: create and publish a template first (Templates menu).')}</div>}
 
       {tab === 'word' && (
         <div className="drop">
@@ -54,7 +54,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
           <p className="muted small" style={{ marginTop: 0 }}>{L('Les réponses sont reprises dans le modèle publié correspondant ; chaque valeur est marquée « à vérifier » si besoin. Lecture locale, sans IA : aucune donnée personnelle ne sort de l’application.', 'Answers are copied into the matching published template; each value is flagged “to check” when needed. Read locally, without AI: no personal data leaves the application.')}</p>
           <div style={{ margin: '8px 0' }}>{tplSelect(true)}</div>
           <input ref={ref} type="file" accept=".docx" multiple hidden onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) send('word', f); }} />
-          <button className="btn" disabled={state.busy || !templates.length} onClick={() => ref.current.click()}>{state.busy ? L('Lecture…', 'Reading…') : L('Choisir le(s) fichier(s) .docx', 'Choose .docx file(s)')}</button>
+          <button className="btn" disabled={state.busy} onClick={() => ref.current.click()}>{state.busy ? L('Lecture…', 'Reading…') : L('Choisir le(s) fichier(s) .docx', 'Choose .docx file(s)')}</button>
         </div>
       )}
 
@@ -83,7 +83,7 @@ export default function NewDocCard({ templates, aiReady, lang = 'fr' }) {
       {state.result && (
         <div className="notice" style={{ marginTop: 14 }}>
           {state.result.items.map((it) => (
-            <div key={it.id}><a href={`/dossiers/${it.id}`}>→ {it.code} — {it.title}</a> <span className="small muted">({it.counts.ok} {L('repris', 'copied')}, {it.counts.check} {L('à vérifier', 'to check')}, {it.counts.missing} {L('vides', 'empty')})</span></div>
+            <div key={it.id}><a href={`/dossiers/${it.id}`}>→ {it.code} — {it.title}</a> <span className="small muted">({it.counts.ok} {L('repris', 'copied')}, {it.counts.check} {L('à vérifier', 'to check')}, {it.counts.missing} {L('vides', 'empty')})</span>{it.autoPublished && <span className="badge b-info" style={{ marginLeft: 6 }}>{L('modèle publié automatiquement', 'template auto-published')}</span>}</div>
           ))}
           {state.result.errors?.map((e, i) => <div key={i} className="small" style={{ color: 'var(--error)' }}>{e}</div>)}
         </div>

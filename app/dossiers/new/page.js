@@ -4,9 +4,11 @@ import { getTemplate, listUsers } from '@/lib/db';
 import FormFiller from '@/components/FormFiller';
 import NewDocCard from '@/components/NewDocCard';
 import { modelReady } from '@/lib/llm';
+import { seedReferenceTemplates } from '@/lib/fill';
 
 export default async function NewDossier({ searchParams }) {
   await requireUser();
+  seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const { template } = await searchParams;
