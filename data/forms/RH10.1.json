@@ -1,9 +1,9 @@
 {
-  "code": "RH9",
+  "code": "RH10.1",
   "title": "Demande de formation",
   "source": "Rh10 - Demande de formation.docx (partie 1/2)",
-  "linkedForms": ["RH10"],
-  "splitNote": "Le fichier source contient deux formulaires (RH9 et RH10) : séparation proposée, à confirmer.",
+  "linkedForms": ["RH10.2"],
+  "splitNote": "Le fichier source contient deux formulaires (RH10.1 et RH10.2) : séparation proposée, à confirmer.",
   "sections": [
     { "id": "salarie", "title": "Salarié", "fields": [
       { "id": "nom_prenom", "label": "Nom / Prénom", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "NOM/Prénom :" },

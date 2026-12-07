@@ -21,7 +21,7 @@ export default async function Templates() {
       <NewTemplateCard lang={lang} aiReady={modelReady()} labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
       {ts.length === 0 && (
         <form action={loadExamples} className="card">
-          <p className="muted" style={{ marginTop: 0 }}>{L('Aucun modèle. Pour la démo, vous pouvez charger directement les 5 formulaires de référence (RH1, RH2, RH8, RH9, RH10).', 'No templates yet. For the demo, you can load the 5 reference forms directly (RH1, RH2, RH8, RH9, RH10).')}</p>
+          <p className="muted" style={{ marginTop: 0 }}>{L('Aucun modèle. Pour la démo, vous pouvez charger directement les 5 formulaires de référence (RH1, RH2, RH8, RH10.1, RH10.2).', 'No templates yet. For the demo, you can load the 5 reference forms directly (RH1, RH2, RH8, RH10.1, RH10.2).')}</p>
           <button className="btn dark">{L('Charger les 5 formulaires de référence', 'Load the 5 reference forms')}</button>
         </form>
       )}
