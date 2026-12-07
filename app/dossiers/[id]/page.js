@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireUser, getT } from '@/lib/session';
 import { db, getDossier, getTemplate, getUser, listUsers, verifyEvents, sha256 } from '@/lib/db';
 import { canView } from '@/lib/queries';
+import NoAccess from '@/components/NoAccess';
 import { validateDossier, addComment, cancelDossier, resendInvite, deleteDossier } from '@/lib/actions';
 import ConfirmButton from '@/components/ConfirmButton';
 import { StatusBadge } from '@/components/Badge';
@@ -21,7 +22,11 @@ export default async function DossierPage({ params }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const { id } = await params;
   const d = getDossier(Number(id));
-  if (!d || !canView(d, u)) notFound();
+  if (!d) notFound();
+  if (!canView(d, u)) {
+    const signed = !!db().prepare("SELECT 1 FROM steps WHERE dossier_id = ? AND user_id = ? AND status IN ('signed','refused')").get(d.id, u.id);
+    return <NoAccess lang={lang} signed={signed} />;
+  }
   const tpl = getTemplate(d.template_id);
   const def = d.frozen?.def || tpl.def;
   const data = d.frozen?.data || d.data;
