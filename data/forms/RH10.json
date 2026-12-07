@@ -1,9 +1,9 @@
 {
-  "code": "RH10.2",
+  "code": "RH10",
   "title": "Évaluation de la formation",
   "source": "Rh10 - Demande de formation.docx (partie 2/2)",
-  "linkedForms": ["RH10.1"],
-  "splitNote": "Le fichier source contient deux formulaires (RH10.1 et RH10.2) : séparation proposée, à confirmer.",
+  "linkedForms": ["RH9"],
+  "splitNote": "Le fichier source contient deux formulaires (RH9 et RH10) : séparation proposée, à confirmer.",
   "sections": [
     { "id": "salarie", "title": "Salarié et formation", "fields": [
       { "id": "nom", "label": "Nom du salarié", "type": "text", "required": "obligatoire", "certainty": "deduit", "sourceText": "Nom du Salarié" },
@@ -41,7 +41,7 @@
   },
   "uncertainties": [
     "Aucun signataire dans le document : circuit à définir ou évaluation sans signature.",
-    "RH10.1 et RH10.2 : deux dossiers séparés ou deux étapes liées ? (à confirmer)",
+    "RH9 et RH10 : deux dossiers séparés ou deux étapes liées ? (à confirmer)",
     "« Oui/Non » ou texte libre pour les questions d’attentes et d’utilité ? Proposé : texte libre."
   ]
 }
