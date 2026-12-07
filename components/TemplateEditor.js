@@ -5,12 +5,13 @@ import FieldInput from './FieldInput';
 import { ConditionEditor, ContactEditor } from './TemplateSettings';
 import FormFiller from './FormFiller';
 import { CertBadge } from './Badge';
+import LegalPanel from './LegalPanel';
 import { saveTemplate, publishTemplate } from '@/lib/actions';
 import { publishBlockers } from '@/lib/formlogic';
 
 const TYPES = ['text', 'textarea', 'date', 'number', 'money', 'choice', 'yesno', 'checkbox', 'table', 'rating', 'file'];
 
-export default function TemplateEditor({ id, status, initial, users, lang = 'fr' }) {
+export default function TemplateEditor({ id, status, initial, users, lang = 'fr', aiReady = false }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const [def, setDef] = useState(initial);
   const [tab, setTab] = useState('edit');
@@ -34,6 +35,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
       {def.uncertainties?.length > 0 && (
         <div className="notice"><b>{L('Points signalés par l’analyse :', 'Points flagged by the analysis:')}</b><ul style={{ margin: '6px 0 0' }}>{def.uncertainties.map((u, i) => <li key={i}>{u}</li>)}</ul></div>
       )}
+      {status !== 'archived' && <LegalPanel id={id} def={def} upd={upd} aiReady={aiReady} lang={lang} />}
       <div className="tabs">
         <button className={`btn ${tab === 'edit' ? '' : 'ghost'}`} onClick={() => setTab('edit')}>{L('Édition', 'Edit')}</button>
         <button className={`btn ${tab === 'preview' ? '' : 'ghost'}`} onClick={() => setTab('preview')}>{L('Prévisualisation', 'Preview')}</button>

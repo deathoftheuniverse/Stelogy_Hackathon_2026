@@ -4,6 +4,7 @@ import { getTemplate, listUsers } from '@/lib/db';
 import TemplateEditor from '@/components/TemplateEditor';
 import ConfirmButton from '@/components/ConfirmButton';
 import { deleteTemplate } from '@/lib/actions';
+import { modelReady } from '@/lib/llm';
 
 export default async function TemplatePage({ params }) {
   const manager = await requireProcessManager();
@@ -26,7 +27,7 @@ export default async function TemplatePage({ params }) {
           </ConfirmButton>
         </form>
       )}
-      <TemplateEditor lang={lang} id={t.id} status={t.status} initial={t.def} users={users} />
+      <TemplateEditor lang={lang} id={t.id} status={t.status} initial={t.def} users={users} aiReady={modelReady()} />
     </>
   );
 }

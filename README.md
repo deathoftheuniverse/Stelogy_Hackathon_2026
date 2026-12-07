@@ -51,3 +51,10 @@ Au démarrage, les fichiers absents de la base locale sont réimportés : commit
 - `lib/llm.js` — analyse IA multi-fournisseurs, prompt, contrôle et normalisation de la proposition.
 - `lib/actions.js` — soumission, validation, signatures séquentielles, refus → retour RH, annulation, relance.
 - `lib/db.js` — SQLite (`data/stelogy.db`), journal chaîné par empreintes (détection des modifications).
+
+## Bibliothèque de modèles : recherche et sources officielles
+
+- **Recherche floue** (page Modèles, sans IA, fonctionne hors ligne) : texte normalisé (accents, casse), mots découpés en trigrammes et comparés (Dice), pondération IDF, petit dictionnaire de synonymes RH, mots-clés des modèles (`keywords`). « formaton », « modif situation », « rh8 » trouvent le bon modèle. Code : `lib/search.js`.
+- **Par le sens (IA)** : case « par le sens » — l'IA reçoit un catalogue compact (code, titre, libellés) et classe les modèles qui répondent au même besoin, avec une raison. Délai max 30 s, sinon on garde la recherche floue. Code : `lib/semantic.js`.
+- **Anti-doublons** : avant « Générer le modèle », les modèles proches existants sont proposés (Ouvrir / Utiliser) ; « générer quand même » reste possible.
+- **Sources officielles** : à la génération (case cochée par défaut) et via « Vérifier la conformité (IA) » sur un modèle existant, l'IA indique la base légale (Code du travail, RGPD…), les mentions à imprimer (affichées en bas du formulaire), les points d'attention et les champs manquants (ajout en un clic). Les URL ne sont gardées que sur des domaines officiels (service-public.fr, legifrance.gouv.fr, code.travail.gouv.fr, urssaf.fr, cnil.fr…) et vérifiées par une seule requête ; sinon, lien de recherche sur le Code du travail numérique. Code : `lib/legal.js`.

@@ -1,6 +1,7 @@
 {
   "code": "RH9",
   "title": "Demande de formation",
+  "keywords": ["demande de formation", "CPF", "plan de développement des compétences", "Pro A", "stage", "certification", "organisme de formation"],
   "source": "Rh10 - Demande de formation.docx (partie 1/2)",
   "linkedForms": ["RH10"],
   "splitNote": "Le fichier source contient deux formulaires (RH9 et RH10) : séparation proposée, à confirmer.",
