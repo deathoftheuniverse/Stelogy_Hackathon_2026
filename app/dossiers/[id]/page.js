@@ -24,7 +24,7 @@ export default async function DossierPage({ params }) {
   const d = getDossier(Number(id));
   if (!d) notFound();
   if (!canView(d, u)) {
-    const signed = !!db().prepare("SELECT 1 FROM steps WHERE dossier_id = ? AND user_id = ? AND status IN ('signed','refused')").get(d.id, u.id);
+    const signed = !!db().prepare("SELECT 1 FROM steps WHERE dossier_id = ? AND user_id = ? AND status = 'refused'").get(d.id, u.id);
     return <NoAccess lang={lang} signed={signed} />;
   }
   const tpl = getTemplate(d.template_id);
