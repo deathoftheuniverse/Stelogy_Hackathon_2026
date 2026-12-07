@@ -1,6 +1,7 @@
 {
   "code": "RH2",
   "title": "Compte-rendu d’entretien recrutement",
+  "keywords": ["entretien d’embauche", "candidat", "évaluation candidat", "compte rendu", "avis recrutement", "proposition salariale"],
   "source": "Rh2 - Compte Rendu d_entretien recrutement.docx",
   "linkedForms": ["RH1"],
   "sections": [
