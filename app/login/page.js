@@ -7,7 +7,7 @@ export default async function Login() {
   return (
     <div style={{ maxWidth: 520, margin: '60px auto' }}>
       <div className="logo" style={{ fontSize: 34 }}>S<span style={{ color: 'var(--accent-t)' }}>t</span>elogy</div>
-      <p className="sub">HR Workspace — {L('démo : choisissez un utilisateur (pas d’authentification réelle).', 'demo: pick a user (no real authentication).')}</p>
+      <p className="sub">{L('Espace RH', 'HR Workspace')} — {L('démo : choisissez un utilisateur (pas d’authentification réelle).', 'demo: pick a user (no real authentication).')}</p>
       {users.map((u) => (
         <form key={u.id} action={login}>
           <input type="hidden" name="uid" value={u.id} />

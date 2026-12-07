@@ -22,8 +22,10 @@ export default async function RootLayout({ children }) {
         {u ? (
           <div className="shell">
             <aside className="side">
-              <div className="logo">S<span>t</span>elogy</div>
-              <div className="ws">HR WORKSPACE</div>
+              <a href="/" className="brand" title={lang === 'en' ? 'Dashboard' : 'Tableau de bord'}>
+                <div className="logo">S<span>t</span>elogy</div>
+                <div className="ws">{lang === 'en' ? 'HR WORKSPACE' : 'ESPACE RH'}</div>
+              </a>
               <Nav items={items} />
               <div className="foot">
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
