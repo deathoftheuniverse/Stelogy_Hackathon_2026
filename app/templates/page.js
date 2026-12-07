@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireAdmin, getT } from '@/lib/session';
+import { requireProcessManager, getT } from '@/lib/session';
 import { listTemplates } from '@/lib/templates';
 import { loadExamples, deleteTemplate } from '@/lib/actions';
 import ConfirmButton from '@/components/ConfirmButton';
@@ -9,7 +9,7 @@ import { seedReferenceTemplates } from '@/lib/fill';
 
 const ST = { draft: [['Brouillon', 'Draft'], 'warning'], published: [['Publié', 'Published'], 'success'], archived: [['Archivé', 'Archived'], 'muted'] };
 export default async function Templates() {
-  await requireAdmin();
+  const manager = await requireProcessManager();
   seedReferenceTemplates();
   const { lang, t } = await getT();
   const L = (fr, en) => (lang === 'en' ? en : fr);
@@ -38,7 +38,7 @@ export default async function Templates() {
               <span className={`badge b-${ST[x.status][1]}`}>{ST[x.status][0][lang === 'en' ? 1 : 0]}</span>
             </span>
           </Link>
-          {x.status !== 'archived' && (
+          {x.status !== 'archived' && manager.role === 'admin' && (
             <form action={deleteTemplate} style={{ marginBottom: 8 }}>
               <input type="hidden" name="id" value={x.id} />
               <ConfirmButton className="btn ghost" title={x.status === 'draft' ? L('Supprimer le brouillon', 'Delete draft') : L('Archiver', 'Archive')}

@@ -26,7 +26,7 @@ export default async function Employees({ searchParams }) {
                   <td><b>{u.name}</b></td>
                   <td>{u.email || <span style={{ color: 'var(--warning)' }}>{L('e-mail manquant', 'missing e-mail')}</span>}</td>
                   <td>{u.title || <span className="muted">—</span>}</td>
-                  <td>{u.role === 'admin' ? L('Admin RH', 'HR Admin') : L('Utilisateur', 'User')}</td>
+                  <td>{u.role === 'admin' ? L('Admin RH', 'HR Admin') : u.role === 'hr' ? L('RH', 'HR') : L('Utilisateur', 'User')}</td>
                 </tr>
               ))}
             </tbody>
@@ -40,7 +40,7 @@ export default async function Employees({ searchParams }) {
             <input type="text" name="name" defaultValue={u.name} />
             <input type="email" name="email" defaultValue={u.email || ''} placeholder={L('e-mail manquant', 'missing e-mail')} style={!u.email ? { borderColor: 'var(--warning)' } : {}} />
             <input type="text" name="title" defaultValue={u.title || ''} />
-            <select name="role" defaultValue={u.role}><option value="user">{L('Utilisateur', 'User')}</option><option value="admin">{L('Admin RH', 'HR Admin')}</option></select>
+            <select name="role" defaultValue={u.role}><option value="user">{L('Utilisateur', 'User')}</option><option value="hr">{L('RH', 'HR')}</option><option value="admin">{L('Admin RH', 'HR Admin')}</option></select>
             <button className="btn ghost">{L('Enregistrer', 'Save')}</button>
           </form>
         ))}

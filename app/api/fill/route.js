@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { currentUser, getL } from '@/lib/session';
+import { currentUser, canCreateProcesses, getL } from '@/lib/session';
 import { getTemplate } from '@/lib/db';
 import { docText, fromFilledWord, fromAi } from '@/lib/fill';
 
@@ -8,7 +8,7 @@ export async function POST(req) {
   const u = await currentUser();
   const { lang, L } = await getL();
   if (!u) return NextResponse.json({ error: L('Connectez-vous.', 'Please sign in.') }, { status: 401 });
-  if (u.role !== 'admin') return NextResponse.json({ error: L('Réservé aux RH.', 'HR only.') }, { status: 403 });
+  if (!canCreateProcesses(u)) return NextResponse.json({ error: L('Réservé aux RH et aux administrateurs.', 'HR and administrators only.') }, { status: 403 });
   const fd = await req.formData();
   const mode = fd.get('mode');
   const templateId = Number(fd.get('templateId')) || null;
