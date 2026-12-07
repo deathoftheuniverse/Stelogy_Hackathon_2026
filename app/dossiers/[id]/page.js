@@ -43,7 +43,7 @@ export default async function DossierPage({ params }) {
       <div className="two">
         <div>
           {d.status === 'en_attente_validation' && validator?.id === u.id && (
-            <form action={validateDossier} className="card" style={{ borderColor: '#FFEA27', borderWidth: 2 }}>
+            <form action={validateDossier} className="card" style={{ borderColor: 'var(--primary)', borderWidth: 2 }}>
               <h2>{L('Validation du formulaire', 'Form validation')}</h2>
               <p className="small muted">{L('Aucune demande de signature n’est envoyée avant votre validation.', 'No signature request is sent before your approval.')}</p>
               <input type="hidden" name="id" value={d.id} />
@@ -90,7 +90,7 @@ export default async function DossierPage({ params }) {
 
           <div className="card">
             <h2>{t('history')}</h2>
-            <p className="small" style={{ marginTop: 0, color: chainOk && frozenOk ? '#15803D' : '#DC2626' }}>{chainOk && frozenOk ? `✓ ${t('integrityOk')}` : `⚠ ${t('integrityKo')}`}</p>
+            <p className="small" style={{ marginTop: 0, color: chainOk && frozenOk ? 'var(--success)' : 'var(--error)' }}>{chainOk && frozenOk ? `✓ ${t('integrityOk')}` : `⚠ ${t('integrityKo')}`}</p>
             <form action={addComment} style={{ marginBottom: 14 }}>
               <input type="hidden" name="id" value={d.id} />
               <textarea name="text" placeholder={t('addComment')} style={{ minHeight: 50 }} />

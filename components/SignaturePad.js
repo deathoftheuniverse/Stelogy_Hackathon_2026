@@ -30,7 +30,7 @@ export default function SignaturePad({ current, lang = 'fr' }) {
       <label className="f">{L('Mot de passe de signature (demandé à chaque signature)', 'Signature password (asked at every signature)')}</label>
       <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" style={{ maxWidth: 320 }} />
       {msg?.error && <div className="err">{msg.error}</div>}
-      {msg?.ok && <p style={{ color: '#15803D' }}>{msg.ok}</p>}
+      {msg?.ok && <p style={{ color: 'var(--success)' }}>{msg.ok}</p>}
       <div style={{ marginTop: 12 }}><button className="btn" disabled={!dirty} onClick={save}>{L('Enregistrer', 'Save')}</button></div>
     </div>
   );

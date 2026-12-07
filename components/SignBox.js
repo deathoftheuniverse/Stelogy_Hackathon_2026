@@ -20,9 +20,9 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
     if (r.error) setMsg({ error: r.error });
     else { setMsg({ ok: decision === 'sign' ? L('Signature enregistrée. Merci !', 'Signature recorded. Thank you!') : L('Refus enregistré.', 'Refusal recorded.') }); if (!token) router.refresh(); }
   }
-  if (msg?.ok) return <div className="card" style={{ borderColor: '#15803D' }}><b>{msg.ok}</b></div>;
+  if (msg?.ok) return <div className="card" style={{ borderColor: 'var(--success)' }}><b>{msg.ok}</b></div>;
   return (
-    <div className="card" style={{ borderColor: '#FFEA27', borderWidth: 2 }}>
+    <div className="card" style={{ borderColor: 'var(--primary)', borderWidth: 2 }}>
       <h2>{L('Votre décision', 'Your decision')} — {step.role}</h2>
       <p className="small">{signerName ? L(`Signataire attendu : ${signerName}. `, `Expected signer: ${signerName}. `) : ''}{L('Action attendue :', 'Expected action:')} <b>{step.kind === 'validation_signature' ? L('valider et signer', 'approve and sign') : L('signer', 'sign')}</b> {L('la version figée ci-dessous.', 'the frozen version below.')}
         {L('« Signer » appose votre signature enregistrée et transmet le dossier à l’étape suivante ; « Refuser » arrête le circuit et informe le demandeur.', '“Sign” applies your saved signature and passes the request to the next step; “Refuse” stops the workflow and notifies the requester.')}</p>

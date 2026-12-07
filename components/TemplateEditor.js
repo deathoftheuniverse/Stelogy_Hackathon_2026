@@ -70,7 +70,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                     )}
                   </div>
                   <select value={f.type} onChange={(e) => upd((d) => { d.sections[si].fields[fi].type = e.target.value; })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select>
-                  <select value={f.required} style={f.required === 'indetermine' ? { borderColor: '#B45309', background: '#FFFBEB' } : {}}
+                  <select value={f.required} style={f.required === 'indetermine' ? { borderColor: 'var(--warning)', background: 'var(--warn-bg)' } : {}}
                     onChange={(e) => upd((d) => { d.sections[si].fields[fi].required = e.target.value; })}>
                     <option value="obligatoire">{L('Obligatoire', 'Required')}</option><option value="facultatif">{L('Facultatif', 'Optional')}</option><option value="indetermine">{L('Indéterminé ?', 'Undetermined?')}</option>
                   </select>
@@ -124,9 +124,9 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
       <div className="card">
         {issues.length > 0
           ? <div className="notice"><b>{issues.length} {L('point(s) à confirmer avant publication :', 'point(s) to confirm before publishing:')}</b><ul style={{ margin: '6px 0 0' }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
-          : <p style={{ color: '#15803D', marginTop: 0 }}>✓ {L('Tout est confirmé : le modèle peut être publié.', 'Everything is confirmed: the template can be published.')}</p>}
+          : <p style={{ color: 'var(--success)', marginTop: 0 }}>✓ {L('Tout est confirmé : le modèle peut être publié.', 'Everything is confirmed: the template can be published.')}</p>}
         {msg?.error && <div className="error-box">{msg.error}</div>}
-        {msg?.ok && <p style={{ color: '#15803D' }}>{msg.ok}</p>}
+        {msg?.ok && <p style={{ color: 'var(--success)' }}>{msg.ok}</p>}
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn ghost" onClick={() => save(false)}>{status === 'draft' ? L('Enregistrer le brouillon', 'Save draft') : L('Créer une nouvelle version (brouillon)', 'Create a new version (draft)')}</button>
           {status === 'draft' && <button className="btn" disabled={issues.length > 0} onClick={() => save(true)}>{L('Publier', 'Publish')}</button>}

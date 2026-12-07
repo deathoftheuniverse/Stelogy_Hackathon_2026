@@ -34,7 +34,7 @@ export default function UploadCard({ labels, lang = 'fr' }) {
             {state.result.split && <p style={{ marginTop: 0 }}><b>{L(`Ce document contient ${state.result.ids.length} formulaires.`, `This document contains ${state.result.ids.length} forms.`)}</b> {L('Ils sont proposés séparément pour vérification :', 'They are proposed separately for review:')}</p>}
             {state.result.ids.map((id, i) => <div key={id}><a href={`/templates/${id}`}>→ {state.result.codes[i]} ({L('brouillon à vérifier', 'draft to review')})</a></div>)}
             <p className="small muted" style={{ marginBottom: 0 }}>{L('Analyse', 'Analysis')} : {state.result.mode === 'llm' ? `${L('IA', 'AI')} (${state.result.model})` : L('propositions de référence', 'reference proposals')}</p>
-            {state.result.warning && <p className="small" style={{ color: '#B45309', marginBottom: 0 }}>{state.result.warning}</p>}
+            {state.result.warning && <p className="small" style={{ color: 'var(--warning)', marginBottom: 0 }}>{state.result.warning}</p>}
           </div>
         )}
       </div>

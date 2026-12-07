@@ -15,7 +15,7 @@ export default async function Employees() {
           <form key={u.id} action={updateUser} className="fieldrow" style={{ gridTemplateColumns: '1.2fr 1.5fr 1fr 0.8fr auto' }}>
             <input type="hidden" name="id" value={u.id} />
             <input type="text" name="name" defaultValue={u.name} />
-            <input type="email" name="email" defaultValue={u.email || ''} placeholder={L('e-mail manquant', 'missing e-mail')} style={!u.email ? { borderColor: '#B45309' } : {}} />
+            <input type="email" name="email" defaultValue={u.email || ''} placeholder={L('e-mail manquant', 'missing e-mail')} style={!u.email ? { borderColor: 'var(--warning)' } : {}} />
             <input type="text" name="title" defaultValue={u.title || ''} />
             <select name="role" defaultValue={u.role}><option value="user">{L('Utilisateur', 'User')}</option><option value="admin">{L('Admin RH', 'HR Admin')}</option></select>
             <button className="btn ghost">✓</button>

@@ -1,6 +1,6 @@
 import './globals.css';
-import { currentUser, getT } from '@/lib/session';
-import { logout, setLang } from '@/lib/actions';
+import { currentUser, getT, getTheme } from '@/lib/session';
+import { logout, setLang, setTheme } from '@/lib/actions';
 import Nav from '@/components/Nav';
 
 export const metadata = { title: 'Stelogy — HR Workspace' };
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function RootLayout({ children }) {
   const u = await currentUser();
   const { lang, t } = await getT();
+  const theme = await getTheme();
   const items = [
     ['/', t('dashboard'), '▦'], ['/dossiers', t('documents'), '❐'],
     ...(u?.role === 'admin' ? [['/templates', t('templates'), '▤']] : []),
@@ -16,7 +17,7 @@ export default async function RootLayout({ children }) {
     ...(u?.role === 'admin' ? [['/employees', t('employees'), '☺'], ['/outbox', t('outbox'), '✉'], ['/settings', t('settings'), '⚙']] : []),
   ];
   return (
-    <html lang={lang}>
+    <html lang={lang} data-theme={theme}>
       <body>
         {u ? (
           <div className="shell">
@@ -25,12 +26,17 @@ export default async function RootLayout({ children }) {
               <div className="ws">HR WORKSPACE</div>
               <Nav items={items} />
               <div className="foot">
-                <form action={setLang} className="lang">
-                  <button name="lang" value="fr" className={lang === 'fr' ? 'on' : ''}>FR</button>
-                  <button name="lang" value="en" className={lang === 'en' ? 'on' : ''}>EN</button>
-                </form>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <form action={setLang} className="lang">
+                    <button name="lang" value="fr" className={lang === 'fr' ? 'on' : ''}>FR</button>
+                    <button name="lang" value="en" className={lang === 'en' ? 'on' : ''}>EN</button>
+                  </form>
+                  <form action={setTheme} className="lang">
+                    <button name="theme" value={theme === 'dark' ? 'light' : 'dark'} title={theme === 'dark' ? (lang === 'en' ? 'Light mode' : 'Mode clair') : (lang === 'en' ? 'Dark mode' : 'Mode sombre')} aria-label="theme">{theme === 'dark' ? '☀' : '☾'}</button>
+                  </form>
+                </div>
                 <div style={{ color: '#fff' }}>{u.name}<br /><span>{u.role === 'admin' ? t('admin') : u.title}</span></div>
-                <form action={logout}><button className="btn ghost" style={{ color: '#E5E7EB', borderColor: '#444852' }}>{t('logout')}</button></form>
+                <form action={logout}><button className="btn ghost" style={{ color: '#E5E7EB', borderColor: 'var(--side-line)' }}>{t('logout')}</button></form>
               </div>
             </aside>
             <main className="main">{children}</main>
