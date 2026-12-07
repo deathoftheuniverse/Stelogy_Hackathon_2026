@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { requireUser, getT } from '@/lib/session';
 import { db, getDossier, getTemplate, getUser, listUsers, verifyEvents, sha256 } from '@/lib/db';
 import { canView } from '@/lib/queries';
-import { validateDossier, addComment, cancelDossier, resendInvite } from '@/lib/actions';
+import { validateDossier, addComment, cancelDossier, resendInvite, deleteDossier } from '@/lib/actions';
+import ConfirmButton from '@/components/ConfirmButton';
 import { StatusBadge } from '@/components/Badge';
 import DataView from '@/components/DataView';
 import DocHead from '@/components/DocHead';
@@ -42,7 +43,7 @@ export default async function DossierPage({ params }) {
     <>
       <div className="crumb">Workspace / {t('documents')} / n°{d.id}</div>
       <h1>{def.title} <StatusBadge status={d.status} lang={lang} /></h1>
-      <p className="sub">{tpl.code} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · {L('version du dossier', 'request version')} : {d.version}
+      <p className="sub">{tpl.code} — {tpl.def.title} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · {L('version du dossier', 'request version')} : {d.version}
         {d.frozen && <> · {L('figé le', 'frozen on')} {d.frozen.frozenAt.slice(0, 16).replace('T', ' ')} · {L('empreinte', 'fingerprint')} <code>{d.frozen_hash.slice(0, 16)}…</code></>}</p>
 
       <div className="two">
@@ -66,6 +67,12 @@ export default async function DossierPage({ params }) {
                 {lastFail.refusals.map((r, i) => <div key={i}>✕ {r.role} — {r.name} : « {r.reason || '—'} »</div>)}
                 <div className="small" style={{ marginTop: 4 }}>{L('Modifiez le brouillon puis soumettez une nouvelle version : le circuit de signature repartira de zéro.', 'Edit the draft then submit a new version: the signature workflow will start again from scratch.')}</div></div>}
               {d.status === 'validation_refusee' && <div className="error-box">{L('La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).', 'Validation was refused. Correct the form and submit it again (new version).')}</div>}
+              {d.status === 'brouillon' && (
+                <form action={deleteDossier} style={{ marginBottom: 10 }}>
+                  <input type="hidden" name="id" value={d.id} />
+                  <ConfirmButton message={L('Supprimer définitivement ce brouillon de dossier ?', 'Delete this draft request permanently?')}>🗑 {L('Supprimer le brouillon', 'Delete draft')}</ConfirmButton>
+                </form>
+              )}
               {d.origin && <OriginNotice o={d.origin} L={L} users={users} />}
               <FormFiller lang={lang} flags={Object.fromEntries((d.origin?.report || []).map((r) => [r.id, r]))} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
             </>

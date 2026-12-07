@@ -23,7 +23,7 @@ export async function POST(req) {
   try {
     const { mode, model, warning, forms } = await analyze({ text, html, filename: file.name, L });
     const ids = forms.map((f) => createDraft(prepareDef(f)));
-    return NextResponse.json({ ok: true, mode, model, warning, ids, codes: forms.map((f) => f.code), split: forms.length > 1 });
+    return NextResponse.json({ ok: true, mode, model, warning, ids, codes: forms.map((f) => f.code), titles: forms.map((f) => f.title), split: forms.length > 1 });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 422 });
   }

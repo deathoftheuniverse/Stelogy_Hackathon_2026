@@ -22,7 +22,7 @@ export default async function Settings() {
         <input type="password" name="apiKey" placeholder={cfg.apiKey ? L('Laisser vide pour conserver la clé actuelle', 'Leave empty to keep the current key') : 'sk-…'} autoComplete="off" />
         {cfg.keySource === 'settings' && <label className="opts" style={{ marginTop: 6 }}><input type="checkbox" name="clearKey" /> {L('Supprimer la clé enregistrée', 'Delete the saved key')}</label>}
         <label className="opts" style={{ marginTop: 14 }}>
-          <input type="checkbox" name="fallback" defaultChecked={cfg.fallback} /> {L('En cas d’échec ou sans clé, utiliser les propositions de référence (RH1, RH2, RH8, RH10.1, RH10.2)', 'If the analysis fails or there is no key, use the reference proposals (RH1, RH2, RH8, RH10.1, RH10.2)')}
+          <input type="checkbox" name="fallback" defaultChecked={cfg.fallback} /> {L('En cas d’échec ou sans clé, utiliser les propositions de référence (RH1, RH2, RH8, RH9, RH10)', 'If the analysis fails or there is no key, use the reference proposals (RH1, RH2, RH8, RH9, RH10)')}
         </label>
         <p className="small muted">{L('Seuls des modèles vierges sont envoyés au modèle (aucune donnée de dossier). La clé est stockée dans la base locale ; préférez', 'Only blank templates are sent to the model (no request data). The key is stored in the local database; in production prefer')} <code>.env.local</code>.</p>
         <button className="btn">{L('Enregistrer', 'Save')}</button>

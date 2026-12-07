@@ -27,7 +27,7 @@ export default async function NewDossier({ searchParams }) {
   const users = listUsers().map(({ id, name, email, title }) => ({ id, name, email, title }));
   return (
     <>
-      <div className="crumb">Workspace / {t('documents')} / {tpl.code}</div>
+      <div className="crumb">Workspace / {t('documents')} / {tpl.code} — {tpl.def.title}</div>
       <h1>{tpl.def.title}</h1>
       <p className="sub">{L('Les champs marqués', 'Fields marked')} <span className="req">*</span> {L('sont obligatoires.', 'are required.')}</p>
       <FormFiller lang={lang} def={tpl.def} templateId={tpl.id} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
