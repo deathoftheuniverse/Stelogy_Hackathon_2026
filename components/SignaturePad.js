@@ -1,4 +1,5 @@
 'use client';
+import SignaturePassword from './SignaturePassword';
 import { useEffect, useRef, useState } from 'react';
 import { saveSignature } from '@/lib/actions';
 
@@ -19,16 +20,18 @@ export default function SignaturePad({ current, lang = 'fr' }) {
   async function save() {
     const dataUrl = ref.current.toDataURL('image/png');
     const r = await saveSignature({ dataUrl, password: pw });
-    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: L('Signature enregistrée.', 'Signature saved.') }); setSaved(true); clear(); setPw(''); }
+    if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: L('Signature enregistrée.', 'Signature saved.') }); setSaved(dataUrl); clear(); setPw(''); }
   }
   return (
     <div className="card">
-      {saved && <p>{L('Signature enregistrée', 'Signature saved')}</p>}
+      {saved && <>
+        <h2>{L('Signature actuelle', 'Current signature')}</h2>
+        <img className="sigimg" src={saved} alt={L('Votre signature enregistrée', 'Your saved signature')} />
+      </>}
       <h2 style={{ marginTop: 18 }}>{saved ? L('Remplacer ma signature', 'Replace my signature') : L('Dessiner ma signature', 'Draw my signature')}</h2>
       <canvas ref={ref} className="pad" width={500} height={180} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
       <div><button className="btn ghost small" onClick={clear}>{L('Effacer', 'Clear')}</button></div>
-      <label className="f">{L('Mot de passe de signature (demandé à chaque signature)', 'Signature password (asked at every signature)')}</label>
-      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" style={{ maxWidth: 320 }} />
+      <SignaturePassword lang={lang} label={saved ? L('Mot de passe de signature actuel', 'Current signature password') : L('Nouveau mot de passe de signature', 'New signature password')} value={pw} onChange={setPw} autoComplete={saved ? 'current-password' : 'new-password'} recover={!!saved} />
       {msg?.error && <div className="err">{msg.error}</div>}
       {msg?.ok && <p style={{ color: 'var(--success)' }}>{msg.ok}</p>}
       <div style={{ marginTop: 12 }}><button className="btn" disabled={!dirty} onClick={save}>{L('Enregistrer', 'Save')}</button></div>

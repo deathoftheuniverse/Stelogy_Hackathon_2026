@@ -1,4 +1,5 @@
 'use client';
+import SignaturePassword from './SignaturePassword';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FieldInput from './FieldInput';
@@ -34,8 +35,7 @@ export default function SignBox({ step, def, token, hasSignature, signerName, la
       ))}
       {!token && !refusing && <>
         {!hasSignature && <div className="notice">{L('Vous n’avez pas encore de signature enregistrée.', 'You have no saved signature yet.')} <a href="/signatures">{L('Créez-la ici', 'Create it here')}</a>{L(', puis revenez sur cette page.', ', then come back to this page.')}</div>}
-        <label className="f">{L('Mot de passe de signature', 'Signature password')}</label>
-        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
+        <SignaturePassword lang={lang} label={L('Mot de passe de signature', 'Signature password')} value={pw} onChange={setPw} autoComplete="current-password" recover={hasSignature} />
       </>}
       {refusing && <div className="notice" style={{ marginTop: 10 }}>{L('Avis défavorable : la signature n’est pas possible. Indiquez le motif puis cliquez sur « Refuser ».', 'Unfavourable opinion: signing is not possible. Give the reason, then click “Refuse”.')}</div>}
       {!approving && <>
