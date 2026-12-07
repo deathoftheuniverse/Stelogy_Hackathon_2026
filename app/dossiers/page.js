@@ -16,7 +16,7 @@ export default async function Dossiers() {
       {ds.length === 0 && <p className="muted">{t('none')}</p>}
       {ds.map((d) => (
         <Link key={d.id} href={`/dossiers/${d.id}`} className="row">
-          <span><b>n°{d.id}</b> — {d.tdef.title} <span className="muted small">({d.code} v{d.tversion}) · {d.requester} · {d.updated_at.slice(0, 10)}</span></span>
+          <span><b>n°{d.id}</b> — {d.tdef.title} <span className="muted small">({d.code} — v{d.tversion}) · {d.requester} · {d.updated_at.slice(0, 10)}</span></span>
           <StatusBadge status={d.status} lang={lang} />
         </Link>
       ))}

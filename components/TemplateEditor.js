@@ -40,7 +40,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
       {tab === 'preview' && <FormFiller key={JSON.stringify(def).length} def={def} preview lang={lang} />}
       {tab === 'json' && (
         <div className="card">
-          <a className="btn dark" download={`${def.code}.json`} href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(def, null, 2))}>{L('Télécharger le JSON', 'Download JSON')}</a>
+          <a className="btn dark" download={`${def.code} - ${String(def.title || '').replace(/[\\/:*?"<>|’]/g, "'")}.json`} href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(def, null, 2))}>{L('Télécharger le JSON', 'Download JSON')}</a>
           <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 500, overflow: 'auto' }}>{JSON.stringify(def, null, 2)}</pre>
         </div>
       )}

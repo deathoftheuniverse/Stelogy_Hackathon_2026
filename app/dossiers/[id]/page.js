@@ -42,7 +42,7 @@ export default async function DossierPage({ params }) {
     <>
       <div className="crumb">Workspace / {t('documents')} / n°{d.id}</div>
       <h1>{def.title} <StatusBadge status={d.status} lang={lang} /></h1>
-      <p className="sub">{tpl.code} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · {L('version du dossier', 'request version')} : {d.version}
+      <p className="sub">{tpl.code} — {tpl.def.title} v{tpl.version} · {t('requester')} : {getUser(d.requester_id).name} · {L('version du dossier', 'request version')} : {d.version}
         {d.frozen && <> · {L('figé le', 'frozen on')} {d.frozen.frozenAt.slice(0, 16).replace('T', ' ')} · {L('empreinte', 'fingerprint')} <code>{d.frozen_hash.slice(0, 16)}…</code></>}</p>
 
       <div className="two">
