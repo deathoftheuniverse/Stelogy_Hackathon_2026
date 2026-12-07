@@ -41,6 +41,11 @@ La réponse du modèle est contrôlée avant d'être proposée : types inconnus 
 
 Pour repartir de zéro (nouveaux comptes, aucun dossier) : arrêter l'application et supprimer `data/stelogy.db*`.
 
+## Sauvegarde des modèles (JSON)
+
+Chaque modèle (IA, import Word, constructeur manuel) est aussi écrit dans `data/templates/<CODE>/v<version>-<date>.json`, à la création, à chaque enregistrement, à la publication et à l'archivage ; la suppression d'un brouillon supprime son fichier.
+Au démarrage, les fichiers absents de la base locale sont réimportés : committez `data/templates` pour partager les modèles avec l'équipe (chaque poste a sa propre base) ou pour reconstruire une base perdue. Dossier modifiable via `TEMPLATES_DIR`.
+
 ## Structure
 - `data/forms/*.json` — propositions structurées des 5 formulaires (champs, obligatoire/facultatif/indéterminé, explicite/déduit/incertain, conditions, circuit).
 - `lib/llm.js` — analyse IA multi-fournisseurs, prompt, contrôle et normalisation de la proposition.
