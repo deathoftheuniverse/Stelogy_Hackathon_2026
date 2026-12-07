@@ -13,7 +13,7 @@ export default async function RootLayout({ children }) {
     ['/', t('dashboard'), '▦'], ['/dossiers', t('documents'), '❐'],
     ...(u?.role === 'admin' ? [['/templates', t('templates'), '▤']] : []),
     ['/signatures', t('signatures'), '✍'],
-    ...(u?.role === 'admin' ? [['/employees', t('employees'), '☺'], ['/outbox', t('outbox'), '✉']] : []),
+    ...(u?.role === 'admin' ? [['/employees', t('employees'), '☺'], ['/outbox', t('outbox'), '✉'], ['/settings', t('settings'), '⚙']] : []),
   ];
   return (
     <html lang={lang}>

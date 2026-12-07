@@ -8,7 +8,16 @@ Prérequis : **Node.js 22.5+** (SQLite intégré à Node).
 npm install
 npm run dev        # http://localhost:3000
 ```
-Optionnel : copier `.env.example` en `.env.local` (clé Claude, SMTP).
+Optionnel : copier `.env.example` en `.env.local` (clés d'IA, SMTP).
+
+## Choix du modèle d'IA
+**Paramètres** (admin) : fournisseur, modèle, clé API, bouton « Tester ».
+- **Anthropic (Claude)** : `claude-opus-5-5` (par défaut), `claude-sonnet-5-5`, `claude-haiku-5-5`.
+- **Compatible OpenAI** : OpenAI, Mistral, Groq, LM Studio… (URL + clé).
+- **Ollama** (local, sans clé) : ex. `qwen3:14b`, URL `http://localhost:11434/v1`.
+- **Hors ligne** : propositions de référence pour RH1, RH2, RH8, RH9, RH10.
+
+La réponse du modèle est contrôlée avant d'être proposée : types inconnus remplacés, conditions vers des champs inexistants retirées, **adresses e-mail absentes du document supprimées**, obligation inconnue → « Indéterminé ». Tout est listé dans « Points signalés par l'analyse ». Documents de test : `docs/test-docs/`.
 
 ## Parcours de démo
 1. Se connecter en **Claire Martin (Admin RH)** — choix d'utilisateur, pas d'authentification réelle.
@@ -22,6 +31,6 @@ Optionnel : copier `.env.example` en `.env.local` (clé Claude, SMTP).
 
 ## Structure
 - `data/forms/*.json` — propositions structurées des 5 formulaires (champs, obligatoire/facultatif/indéterminé, explicite/déduit/incertain, conditions, circuit).
-- `lib/llm.js` — analyse : Claude (`claude-opus-5-5`) si `ANTHROPIC_API_KEY`, sinon propositions de référence.
+- `lib/llm.js` — analyse IA multi-fournisseurs, prompt, contrôle et normalisation de la proposition.
 - `lib/actions.js` — soumission, validation, signatures séquentielles, refus, annulation, relance.
 - `lib/db.js` — SQLite (`data/stelogy.db`), journal chaîné par empreintes (détection des modifications).

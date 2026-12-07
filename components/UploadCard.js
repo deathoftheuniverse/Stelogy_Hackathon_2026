@@ -15,7 +15,7 @@ export default function UploadCard({ labels }) {
     e.target.value = '';
     if (!res.ok) return setState({ error: j.error });
     setState({ result: j });
-    if (j.ids.length === 1) router.push(`/templates/${j.ids[0]}`);
+    if (j.ids.length === 1 && !j.warning) router.push(`/templates/${j.ids[0]}`);
     else router.refresh();
   }
   return (
@@ -26,13 +26,14 @@ export default function UploadCard({ labels }) {
         <p style={{ fontWeight: 600, fontSize: 18, margin: '8px 0 4px' }}>{labels.upload}</p>
         <p className="muted" style={{ marginTop: 0 }}>{labels.docx}</p>
         <input ref={ref} type="file" accept=".docx" hidden onChange={onFile} />
-        <button className="btn" disabled={state.busy} onClick={() => ref.current.click()}>{state.busy ? 'Analyse…' : labels.select}</button>
+        <button className="btn" disabled={state.busy} onClick={() => ref.current.click()}>{state.busy ? 'Analyse IA en cours… (jusqu’à 1–2 min)' : labels.select}</button>
         {state.error && <div className="error-box" style={{ marginTop: 14 }}>{state.error}</div>}
         {state.result && (
           <div className="notice" style={{ marginTop: 14, textAlign: 'left' }}>
             {state.result.split && <p style={{ marginTop: 0 }}><b>Ce document contient {state.result.ids.length} formulaires.</b> Ils sont proposés séparément pour vérification :</p>}
             {state.result.ids.map((id, i) => <div key={id}><a href={`/templates/${id}`}>→ {state.result.codes[i]} (brouillon à vérifier)</a></div>)}
-            <p className="small muted" style={{ marginBottom: 0 }}>Mode : {state.result.mode === 'llm' ? 'analyse Claude' : 'propositions de référence (pas de clé API)'}</p>
+            <p className="small muted" style={{ marginBottom: 0 }}>Analyse : {state.result.mode === 'llm' ? `IA (${state.result.model})` : 'propositions de référence'}</p>
+            {state.result.warning && <p className="small" style={{ color: '#B45309', marginBottom: 0 }}>{state.result.warning}</p>}
           </div>
         )}
       </div>

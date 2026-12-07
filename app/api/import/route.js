@@ -20,9 +20,9 @@ export async function POST(req) {
   }
   if (!text.trim()) return NextResponse.json({ error: 'Le document est vide.' }, { status: 400 });
   try {
-    const { mode, forms } = await analyze({ text, html, filename: file.name });
+    const { mode, model, warning, forms } = await analyze({ text, html, filename: file.name });
     const ids = forms.map((f) => createDraft(prepareDef(f)));
-    return NextResponse.json({ ok: true, mode, ids, codes: forms.map((f) => f.code), split: forms.length > 1 });
+    return NextResponse.json({ ok: true, mode, model, warning, ids, codes: forms.map((f) => f.code), split: forms.length > 1 });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 422 });
   }

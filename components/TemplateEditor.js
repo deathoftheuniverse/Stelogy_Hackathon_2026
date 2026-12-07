@@ -24,6 +24,7 @@ export default function TemplateEditor({ id, status, initial, users }) {
   const wf = def.workflow;
   return (
     <>
+      {def.analysis && <p className="small muted" style={{ marginTop: 0 }}>✦ Proposition générée par {def.analysis.provider} / {def.analysis.model} le {def.analysis.at.slice(0, 16).replace('T', ' ')} — à vérifier.</p>}
       {def.splitNote && <div className="notice">✂ {def.splitNote}</div>}
       {def.uncertainties?.length > 0 && (
         <div className="notice"><b>Points signalés par l’analyse :</b><ul style={{ margin: '6px 0 0' }}>{def.uncertainties.map((u, i) => <li key={i}>{u}</li>)}</ul></div>
