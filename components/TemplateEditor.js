@@ -46,12 +46,18 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
       {tab === 'edit' && (
         <>
           <div className="card">
-            <label className="f">{L('Titre du formulaire', 'Form title')}</label>
-            <input type="text" value={def.title} onChange={(e) => upd((d) => { d.title = e.target.value; })} />
+            <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 10 }}>
+              <div><label className="f">{L('Code', 'Code')}</label>
+                <input type="text" value={def.code} onChange={(e) => upd((d) => { d.code = e.target.value.toUpperCase().replace(/\s/g, ''); })} /></div>
+              <div><label className="f">{L('Titre du formulaire', 'Form title')}</label>
+                <input type="text" value={def.title} onChange={(e) => upd((d) => { d.title = e.target.value; })} /></div>
+            </div>
           </div>
           {def.sections.map((s, si) => (
             <div className="card" key={s.id}>
-              <h2>{s.title} {s.showIf && <span className="badge b-info">{L('si', 'if')} {s.showIf.field} ∈ {s.showIf.in.join(', ')}</span>}</h2>
+              <h2 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="text" className="sectitle" value={s.title} onChange={(e) => upd((d) => { d.sections[si].title = e.target.value; })} />
+                {def.sections.length > 1 && s.fields.length === 0 && <button className="btn ghost small" title={L('Supprimer la section', 'Delete section')} onClick={() => upd((d) => { d.sections.splice(si, 1); })}>✕</button>}
+                {s.showIf && <span className="badge b-info">{L('si', 'if')} {s.showIf.field} ∈ {s.showIf.in.join(', ')}</span>}</h2>
               {s.fields.map((f, fi) => (
                 <div key={f.id} className="fieldrow" title={f.sourceText ? `Source: ${f.sourceText}` : ''}>
                   <div>
@@ -60,6 +66,12 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                       <CertBadge lang={lang} c={f.certainty} title={f.sourceText} /> {f.sourceText && <>« {f.sourceText} »</>}
                       {f.showIf && <span className="badge b-info" style={{ marginLeft: 6 }}>{L('affiché si', 'shown if')} {f.showIf.field} = {f.showIf.in.join(' / ')}</span>}
                     </div>
+                    {(f.type === 'table' || f.type === 'rating') && (
+                      <div className="small" style={{ marginTop: 6, display: 'grid', gap: 4 }}>
+                        <label>{L('Lignes (séparées par des virgules)', 'Rows (comma-separated)')}<input type="text" value={(f.rows || []).join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].rows = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} /></label>
+                        <label>{f.type === 'table' ? L('Colonnes', 'Columns') : L('Échelle', 'Scale')}<input type="text" value={(f.type === 'table' ? f.columns : f.scale || []).join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi][f.type === 'table' ? 'columns' : 'scale'] = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} /></label>
+                      </div>
+                    )}
                     {f.type === 'choice' && (
                       <div className="small" style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
                         <input type="text" value={f.options.join(', ')} onChange={(e) => upd((d) => { d.sections[si].fields[fi].options = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); })} />
@@ -69,7 +81,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
                       </div>
                     )}
                   </div>
-                  <select value={f.type} onChange={(e) => upd((d) => { d.sections[si].fields[fi].type = e.target.value; })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select>
+                  <select value={f.type} onChange={(e) => upd((d) => { const x = d.sections[si].fields[fi]; x.type = e.target.value; if (x.type === 'choice' && !x.options) x.options = [L('Option 1', 'Option 1'), L('Option 2', 'Option 2')]; if (x.type === 'table') { x.rows = x.rows || [L('Ligne 1', 'Row 1')]; x.columns = x.columns || [L('Colonne 1', 'Column 1')]; } if (x.type === 'rating') { x.rows = x.rows || [L('Critère 1', 'Criterion 1')]; x.scale = x.scale || ['Très insatisfait', 'Insatisfait', 'Satisfait', 'Très satisfait']; } })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select>
                   <select value={f.required} style={f.required === 'indetermine' ? { borderColor: 'var(--warning)', background: 'var(--warn-bg)' } : {}}
                     onChange={(e) => upd((d) => { d.sections[si].fields[fi].required = e.target.value; })}>
                     <option value="obligatoire">{L('Obligatoire', 'Required')}</option><option value="facultatif">{L('Facultatif', 'Optional')}</option><option value="indetermine">{L('Indéterminé ?', 'Undetermined?')}</option>
@@ -80,6 +92,7 @@ export default function TemplateEditor({ id, status, initial, users, lang = 'fr'
               <button className="btn ghost small" onClick={() => upd((d) => { d.sections[si].fields.push({ id: `champ_${Date.now()}`, label: L('Nouveau champ', 'New field'), type: 'text', required: 'facultatif', certainty: 'explicite' }); })}>+ {L('Ajouter un champ', 'Add a field')}</button>
             </div>
           ))}
+          <button className="btn ghost" style={{ marginBottom: 16 }} onClick={() => upd((d) => { d.sections.push({ id: `s_${Date.now()}`, title: L('Nouvelle section', 'New section'), fields: [] }); })}>+ {L('Ajouter une section', 'Add a section')}</button>
 
           <div className="card">
             <h2>{L('Validation et circuit de signature', 'Validation and signature workflow')}</h2>

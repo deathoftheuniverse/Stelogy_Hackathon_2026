@@ -6,6 +6,7 @@ import { canView } from '@/lib/queries';
 import { validateDossier, addComment, cancelDossier, resendInvite } from '@/lib/actions';
 import { StatusBadge } from '@/components/Badge';
 import DataView from '@/components/DataView';
+import DocHead from '@/components/DocHead';
 import FormFiller from '@/components/FormFiller';
 import SignBox from '@/components/SignBox';
 import { show } from '@/lib/i18n';
@@ -65,10 +66,12 @@ export default async function DossierPage({ params }) {
                 {lastFail.refusals.map((r, i) => <div key={i}>✕ {r.role} — {r.name} : « {r.reason || '—'} »</div>)}
                 <div className="small" style={{ marginTop: 4 }}>{L('Modifiez le brouillon puis soumettez une nouvelle version : le circuit de signature repartira de zéro.', 'Edit the draft then submit a new version: the signature workflow will start again from scratch.')}</div></div>}
               {d.status === 'validation_refusee' && <div className="error-box">{L('La validation a été refusée. Corrigez puis soumettez à nouveau (nouvelle version).', 'Validation was refused. Correct the form and submit it again (new version).')}</div>}
-              <FormFiller lang={lang} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
+              {d.origin && <OriginNotice o={d.origin} L={L} users={users} />}
+              <FormFiller lang={lang} flags={Object.fromEntries((d.origin?.report || []).map((r) => [r.id, r]))} def={tpl.def} dossierId={d.id} initial={d.data} initialAssignees={d.assignees} users={users} labels={{ saveDraft: t('saveDraft'), submit: t('submit') }} />
             </>
           ) : (
-            <div className="card">
+            <div className="paper">
+              <DocHead code={def.code} title={def.title} />
               {d.frozen && <p className="small muted" style={{ marginTop: 0 }}>🔒 {L('Version figée : les signataires ne peuvent que consulter, signer ou refuser.', 'Frozen version: signers can only view, sign or refuse.')}</p>}
               <DataView lang={lang} def={def} data={data} />
               {d.status === 'termine' && <Link className="btn dark noprint" href={`/dossiers/${d.id}/print`}>⇩ {t('pdf')}</Link>}
@@ -146,5 +149,21 @@ export default async function DossierPage({ params }) {
         </div>
       </div>
     </>
+  );
+}
+
+function OriginNotice({ o, L }) {
+  const c = (st) => o.report.filter((r) => r.status === st);
+  const check = c('check');
+  return (
+    <div className="notice">
+      <b>{o.mode === 'word' ? L(`Pré-rempli depuis « ${o.filename} »`, `Pre-filled from “${o.filename}”`) : L(`Pré-rempli par l’IA (${o.model})`, `Pre-filled by AI (${o.model})`)}</b>
+      {' — '}{c('ok').length} {L('rubriques reprises', 'fields copied')}, {check.length} {L('à vérifier', 'to check')}, {c('missing').length} {L('vides', 'empty')}.
+      {check.length > 0 && <ul style={{ margin: '6px 0 0' }}>{check.map((r) => <li key={r.id}>{r.label}{r.note ? ` : ${r.note}` : ''}</li>)}</ul>}
+      {o.signers?.length > 0 && <div style={{ marginTop: 6 }}>{L('Signataires indiqués dans le Word', 'Signers named in the Word file')} : {o.signers.map((s, i) => (
+        <span key={i}>{i > 0 && ' · '}{s.role} — {s.name} {s.userId ? <span className="badge b-success">{L('trouvé dans l’annuaire', 'found in directory')}</span> : <span className="badge b-warning">{L('absent de l’annuaire : à désigner', 'not in directory: assign')}</span>}</span>))}</div>}
+      {o.decisionFields?.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>{L('Les décisions des signataires', 'Signers’ decisions')} ({o.decisionFields.join(', ')}) {L('ne sont pas reprises : elles seront saisies au moment de la signature.', 'are not imported: they are entered at signing time.')}</div>}
+      <div className="small" style={{ marginTop: 6 }}>{L('Relisez, complétez puis soumettez : rien n’est envoyé avant votre soumission.', 'Review, complete, then submit: nothing is sent before you submit.')}</div>
+    </div>
   );
 }

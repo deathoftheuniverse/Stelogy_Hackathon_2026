@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { requireAdmin, getT } from '@/lib/session';
 import { listTemplates } from '@/lib/templates';
 import { loadExamples } from '@/lib/actions';
-import UploadCard from '@/components/UploadCard';
+import NewTemplateCard from '@/components/NewTemplateCard';
+import { modelReady } from '@/lib/llm';
 
 const ST = { draft: [['Brouillon', 'Draft'], 'warning'], published: [['Publié', 'Published'], 'success'], archived: [['Archivé', 'Archived'], 'muted'] };
 export default async function Templates() {
@@ -14,8 +15,8 @@ export default async function Templates() {
     <>
       <div className="crumb">Workspace / {t('templates')}</div>
       <h1>{t('templates')}</h1>
-      <p className="sub">{L('Modèles importés depuis Word, à vérifier puis publier. Chaque publication crée une nouvelle version.', 'Templates imported from Word, to review then publish. Each publication creates a new version.')}</p>
-      <UploadCard lang={lang} labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
+      <p className="sub">{L('Créez un modèle depuis un Word, par l’IA ou dans le constructeur ; vérifiez-le puis publiez. Chaque publication crée une nouvelle version.', 'Create a template from a Word file, with AI or in the builder; review it, then publish. Each publication creates a new version.')}</p>
+      <NewTemplateCard lang={lang} aiReady={modelReady()} labels={{ title: t('aiBuilder'), upload: t('upload'), docx: t('docxOnly'), select: t('select') }} />
       {ts.length === 0 && (
         <form action={loadExamples} className="card">
           <p className="muted" style={{ marginTop: 0 }}>{L('Aucun modèle. Pour la démo, vous pouvez charger directement les 5 formulaires de référence (RH1, RH2, RH8, RH9, RH10).', 'No templates yet. For the demo, you can load the 5 reference forms directly (RH1, RH2, RH8, RH9, RH10).')}</p>

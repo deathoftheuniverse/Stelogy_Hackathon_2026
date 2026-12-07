@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import FieldInput from './FieldInput';
 import { matches, validate } from '@/lib/formlogic';
 import { saveDossier } from '@/lib/actions';
+import DocHead from './DocHead';
 
-export default function FormFiller({ def, templateId, dossierId, initial = {}, initialAssignees = {}, users = [], preview, labels, lang = 'fr' }) {
+export default function FormFiller({ def, templateId, dossierId, initial = {}, initialAssignees = {}, users = [], preview, labels, lang = 'fr', flags = {} }) {
   const L = (fr, en) => (lang === 'en' ? en : fr);
   const [data, setData] = useState(initial);
   const [assignees, setAssignees] = useState(initialAssignees);
@@ -26,35 +27,42 @@ export default function FormFiller({ def, templateId, dossierId, initial = {}, i
   }
 
   const choose = def.workflow.steps.map((s, i) => [s, i]).filter(([s]) => s.assignee === 'choose');
+  const WIDE = ['table', 'rating'];
   return (
     <div>
+      <div className="paper">
+      <DocHead code={def.code} title={def.title} />
       {def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
-        <div className="card" key={s.id}>
-          <h2>{s.title}</h2>
+        <div className="doc-sec" key={s.id}>
+          <div className="band">{s.title}</div>
           {s.fields.filter((f) => matches(f.showIf, data)).map((f) => (
-            <div key={f.id}>
-              <label className="f">{f.label} {f.required === 'obligatoire' && <span className="req">*</span>}{f.required === 'indetermine' && <span className="badge b-warning" style={{ marginLeft: 6 }}>{L('obligatoire ?', 'required?')}</span>}</label>
-              <FieldInput lang={lang} f={f} value={data[f.id]} onChange={onChange} />
-              {errors[f.id] && <div className="err">{errors[f.id]}</div>}
+            <div key={f.id} className={`doc-row${WIDE.includes(f.type) ? ' wide' : ''}${errors[f.id] ? ' has-err' : ''}`}>
+              <label className="doc-lab">{f.label} {f.required === 'obligatoire' && <span className="req">*</span>}{f.required === 'indetermine' && <span className="badge b-warning" style={{ marginLeft: 6 }}>{L('obligatoire ?', 'required?')}</span>}
+                {flags[f.id]?.status === 'check' && <span className="badge b-warning" style={{ marginLeft: 6 }} title={flags[f.id].note || ''}>{L('à vérifier', 'check')}{flags[f.id].note ? ` · ${flags[f.id].note}` : ''}</span>}</label>
+              <div className="doc-val">
+                <FieldInput lang={lang} f={f} value={data[f.id]} onChange={onChange} />
+                {errors[f.id] && <div className="err">{errors[f.id]}</div>}
+              </div>
             </div>
           ))}
         </div>
       ))}
       {choose.length > 0 && !preview && (
-        <div className="card">
-          <h2>{L('Signataires à désigner', 'Signers to assign')}</h2>
+        <div className="doc-sec">
+          <div className="band">{L('Signataires à désigner', 'Signers to assign')}</div>
           {choose.map(([s, i]) => (
-            <div key={i}>
-              <label className="f">{s.role} <span className="req">*</span></label>
-              <select value={assignees[i] || ''} onChange={(e) => setAssignees({ ...assignees, [i]: e.target.value })}>
+            <div key={i} className="doc-row">
+              <label className="doc-lab">{s.role} <span className="req">*</span></label>
+              <div className="doc-val"><select value={assignees[i] || ''} onChange={(e) => setAssignees({ ...assignees, [i]: e.target.value })}>
                 <option value="">— {L('choisir', 'choose')} —</option>
                 {users.filter((u) => u.email).map((u) => <option key={u.id} value={u.id}>{u.name} ({u.title})</option>)}
-              </select>
+              </select></div>
             </div>
           ))}
-          {errors._assignees && <div className="err">{errors._assignees}</div>}
+          {errors._assignees && <div className="err" style={{ padding: '4px 10px' }}>{errors._assignees}</div>}
         </div>
       )}
+      </div>
       {Object.values(errors).some(Boolean) && <div className="error-box">{L('Veuillez corriger les champs signalés.', 'Please correct the highlighted fields.')}</div>}
       <div style={{ display: 'flex', gap: 8 }}>
         {!preview && <button className="btn ghost" disabled={busy} onClick={() => go(false)}>{labels?.saveDraft || L('Enregistrer le brouillon', 'Save draft')}</button>}
