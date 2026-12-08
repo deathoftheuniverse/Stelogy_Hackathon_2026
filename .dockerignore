@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+data/stelogy.db*
+data/templates
+.env*
+!.env.example
+!.env.docker.example
+docs
