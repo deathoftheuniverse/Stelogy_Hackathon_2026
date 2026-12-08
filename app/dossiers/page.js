@@ -14,7 +14,7 @@ export default async function Dossiers({ searchParams }) {
     <>
       <div className="crumb">Workspace / {t('documents')}</div>
       <h1>{t('documents')}</h1>
-      {canCreateProcesses(u) && <p className="sub"><Link className="btn" href="/dossiers/new">+ {t('newDossier')}</Link></p>}
+      {canCreateProcesses(u) && <p className="sub" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}><Link className="btn" href="/dossiers/new">+ {t('newDossier')}</Link><Link className="btn ghost" href="/candidatures">{L('Candidatures reçues', 'Received applications')}</Link></p>}
       <nav className="tabs" aria-label={L('Filtrer les documents', 'Filter documents')}>
         {Object.entries({ all: L('Tous les documents', 'All documents'), pending: L('En attente', 'Pending'), approved: L('Approuvés', 'Approved'), signed: L('Signés par moi', 'Signed by me') }).map(([key, label]) => (
           <Link key={key} href={`/dossiers?filter=${key}`} aria-current={filter === key ? 'page' : undefined} className={`btn ${filter === key ? '' : 'ghost'}`}>{label}</Link>
