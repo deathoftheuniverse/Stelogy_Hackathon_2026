@@ -20,6 +20,22 @@ Le compte principal RH utilise l’identifiant `hr@gmail.com`. Sur une nouvelle 
 
 Pour les notifications, configurer SMTP et définir `BASE_URL` avec l’adresse HTTPS de production. Copier `.env.example` en `.env.local` (clés d'IA, SMTP).
 
+## Docker
+
+Prérequis : Docker Desktop (Windows/macOS) ou Docker Engine. Dans le dossier du projet (PowerShell ou terminal) :
+```
+copy .env.docker.example .env.docker     # Linux/macOS : cp ; facultatif (clés IA, SMTP, BASE_URL)
+docker compose up -d --build              # http://localhost:3000
+docker compose logs -f app                # journaux
+docker compose down                       # arrêter (les données restent)
+```
+- Données persistantes dans le volume `stelogy-data` (`/data` : `stelogy.db` + `templates/`). Repartir de zéro : `docker compose down -v`.
+- Comptes : `docker compose exec app node scripts/account.mjs --hr` (ou l'e-mail d'un employé).
+- Autre port : `$env:PORT=8080; docker compose up -d` (PowerShell) ou `PORT=8080 docker compose up -d`.
+- **Ollama dans Docker** : `docker compose --profile ollama up -d`, puis `docker compose exec ollama ollama pull qwen3:14b` ; dans **Paramètres → Ollama**, URL `http://ollama:11434/v1`.
+- **Ollama sur la machine hôte** : URL `http://host.docker.internal:11434/v1`.
+- Tunnel public : lancer le tunnel vers `http://localhost:3000` comme d'habitude et mettre son URL dans `BASE_URL` (`.env.docker`), puis `docker compose up -d`.
+
 ## Choix du modèle d'IA
 **Paramètres** (admin) : fournisseur, modèle, clé API, bouton « Tester ».
 - **Anthropic (Claude)** : `claude-opus-5-5` (par défaut), `claude-sonnet-5-5`, `claude-haiku-5-5`.
