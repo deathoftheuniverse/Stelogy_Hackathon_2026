@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "format:components": "prettier --write \"components/**/*.js\"",
-    "format:check:components": "prettier --check \"components/**/*.js\""
+    "format:check:components": "prettier --check \"components/**/*.js\"",
+    "format:app": "prettier --write \"app/**/*.{js,css}\"",
+    "format:check:app": "prettier --check \"app/**/*.{js,css}\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

@@ -8,10 +8,18 @@ import { reviewTemplate } from '@/lib/legal';
 export async function POST(_req, { params }) {
   const u = await currentUser();
   const { L } = await getL();
-  if (!canCreateProcesses(u)) return NextResponse.json({ error: L('Réservé aux RH et aux administrateurs.', 'HR and administrators only.') }, { status: 403 });
+  if (!canCreateProcesses(u))
+    return NextResponse.json(
+      { error: L('Réservé aux RH et aux administrateurs.', 'HR and administrators only.') },
+      { status: 403 },
+    );
   const { id } = await params;
   const t = getTemplate(Number(id));
-  if (!t) return NextResponse.json({ error: L('Modèle introuvable.', 'Template not found.') }, { status: 404 });
+  if (!t)
+    return NextResponse.json(
+      { error: L('Modèle introuvable.', 'Template not found.') },
+      { status: 404 },
+    );
   try {
     return NextResponse.json(await reviewTemplate(t.def, L));
   } catch (e) {
