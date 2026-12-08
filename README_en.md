@@ -23,6 +23,12 @@ npm run format:check:app
 npm run format:app
 ```
 
+Check formatting of JavaScript files in `lib/` or format those files:
+```
+npm run format:check:lib
+npm run format:lib
+```
+
 **Demo:** all accounts (employees and `hr@gmail.com`) use the shared password `12345` (the `DEMO_PASSWORD` variable; set `DEMO_PASSWORD=` to an empty value for a production installation). On the first startup, previously generated passwords are replaced once with this shared password.
 
 Production installation: in the host terminal, set an account password (`--random` to generate one, `--stdin` to enter one):
