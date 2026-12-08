@@ -26,6 +26,23 @@ Pour qu'une personne extérieure (ex. un membre du jury) reçoive une vraie invi
 2. **Tunnel** : `winget install Cloudflare.cloudflared` (une fois), application démarrée, puis `powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1`. L'adresse `https://….trycloudflare.com` est écrite dans `BASE_URL` : les e-mails envoyés ensuite pointent vers le tunnel. Ctrl+C ferme le tunnel et remet `BASE_URL` en local.
 3. Depuis Internet, seules les pages ouvertes depuis un e-mail (`/sign/…`, réinitialisations) sont servies (`proxy.js`) ; l'application complète reste locale.
 4. **Première connexion** : un signataire dont le compte n'a jamais servi choisit d'abord son mot de passe depuis son lien personnel (compte activé, connecté), puis consulte et signe le document.
+5. **Sans e-mail** : dans le dossier, bouton **QR** à côté de l’étape en attente : nouveau lien personnel affiché en QR code, à scanner au téléphone (l’ancien lien est révoqué).
+
+## Docker
+
+Prérequis : Docker Desktop (Windows/macOS) ou Docker Engine. Dans le dossier du projet (PowerShell ou terminal) :
+```
+copy .env.docker.example .env.docker     # Linux/macOS : cp ; facultatif (clés IA, SMTP, BASE_URL)
+docker compose up -d --build              # http://localhost:3000
+docker compose logs -f app                # journaux
+docker compose down                       # arrêter (les données restent)
+```
+- Données persistantes dans le volume `stelogy-data` (`/data` : `stelogy.db` + `templates/`). Repartir de zéro : `docker compose down -v`.
+- Comptes : `docker compose exec app node scripts/account.mjs --hr` (ou l'e-mail d'un employé).
+- Autre port : `$env:PORT=8080; docker compose up -d` (PowerShell) ou `PORT=8080 docker compose up -d`.
+- **Ollama dans Docker** : `docker compose --profile ollama up -d`, puis `docker compose exec ollama ollama pull qwen3:14b` ; dans **Paramètres → Ollama**, URL `http://ollama:11434/v1`.
+- **Ollama sur la machine hôte** : URL `http://host.docker.internal:11434/v1`.
+- Tunnel public : lancer le tunnel vers `http://localhost:3000` comme d'habitude et mettre son URL dans `BASE_URL` (`.env.docker`), puis `docker compose up -d`.
 
 ## Choix du modèle d'IA
 **Paramètres** (admin) : fournisseur, modèle, clé API, bouton « Tester ».
@@ -58,3 +75,10 @@ Au démarrage, les fichiers absents de la base locale sont réimportés : commit
 - `lib/llm.js` — analyse IA multi-fournisseurs, prompt, contrôle et normalisation de la proposition.
 - `lib/actions.js` — soumission, validation, signatures séquentielles, refus → retour RH, annulation, relance.
 - `lib/db.js` — SQLite (`data/stelogy.db`), journal chaîné par empreintes (détection des modifications).
+
+## Bibliothèque de modèles : recherche et sources officielles
+
+- **Recherche floue** (page Modèles, sans IA, fonctionne hors ligne) : texte normalisé (accents, casse), mots découpés en trigrammes et comparés (Dice), pondération IDF, petit dictionnaire de synonymes RH, mots-clés des modèles (`keywords`). « formaton », « modif situation », « rh8 » trouvent le bon modèle. Code : `lib/search.js`.
+- **Par le sens (IA)** : case « par le sens » — l'IA reçoit un catalogue compact (code, titre, libellés) et classe les modèles qui répondent au même besoin, avec une raison. Délai max 30 s, sinon on garde la recherche floue. Code : `lib/semantic.js`.
+- **Anti-doublons** : avant « Générer le modèle », les modèles proches existants sont proposés (Ouvrir / Utiliser) ; « générer quand même » reste possible.
+- **Sources officielles** : à la génération (case cochée par défaut) et via « Vérifier la conformité (IA) » sur un modèle existant, l'IA indique la base légale (Code du travail, RGPD…), les mentions à imprimer (affichées en bas du formulaire), les points d'attention et les champs manquants (ajout en un clic). Les URL ne sont gardées que sur des domaines officiels (service-public.fr, legifrance.gouv.fr, code.travail.gouv.fr, urssaf.fr, cnil.fr…) et vérifiées par une seule requête ; sinon, lien de recherche sur le Code du travail numérique. Code : `lib/legal.js`.

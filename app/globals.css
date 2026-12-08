@@ -110,3 +110,9 @@ canvas.pad{border:1px dashed var(--muted);border-radius:10px;background:#fff;tou
 .print-layout table.t td, .print-layout table.t th { padding: 2px 4px; }
 .print-layout .sig-cell { min-width: 0; min-height: 0; padding: 4px; }
 .print-layout .sig-cell img { max-width: 100%; max-height: 42px; margin: 2px auto; }
+.searchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.searchbar input[type=search]{flex:1;min-width:260px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit;background:var(--input);color:var(--text)}
+.searchbar label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.similar{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--surface)}
+.legal-card ul{margin:6px 0 0;padding-left:20px}
+.legal-card li{margin-bottom:4px}

@@ -18,7 +18,8 @@ function fmt(f, v, L) {
 // indépendamment de la langue de l'interface.
 export default function DataView({ def, data }) {
   const L = (fr, en) => ((def.lang || 'fr') === 'en' ? en : fr);
-  return def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
+  const mentions = def.legal?.mentions || [];
+  return <>{def.sections.filter((s) => matches(s.showIf, data)).map((s) => (
     <div key={s.id} className="doc-sec">
       <div className="band">{s.title}</div>
       {s.fields.filter((f) => matches(f.showIf, data)).map((f) => (
@@ -28,5 +29,11 @@ export default function DataView({ def, data }) {
         </div>
       ))}
     </div>
-  ));
+  ))}
+  {mentions.length > 0 && (
+    <div className="doc-sec">
+      <div className="band">{L('Mentions', 'Notices')}</div>
+      <div style={{ padding: '6px 10px', fontSize: 11 }}>{mentions.map((m, i) => <p key={i} style={{ margin: '0 0 4px' }}>{m}</p>)}</div>
+    </div>
+  )}</>;
 }
