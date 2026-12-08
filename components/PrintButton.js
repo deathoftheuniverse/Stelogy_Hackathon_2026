@@ -14,7 +14,7 @@ export default function PrintButton({ lang = 'fr' }) {
       sheet.classList.add('print-layout');
       sheet.style.zoom = '1';
       function fits(scale) {
-        sheet.style.width = (width / scale) + 'px';
+        sheet.style.width = width / scale + 'px';
         return sheet.scrollHeight * scale <= height && sheet.scrollWidth * scale <= width + 1;
       }
       let scale = 1;
@@ -29,7 +29,7 @@ export default function PrintButton({ lang = 'fr' }) {
         }
         scale = low * 0.99;
       }
-      sheet.style.width = (width / scale) + 'px';
+      sheet.style.width = width / scale + 'px';
       sheet.style.zoom = String(scale);
     }
     function restore() {
@@ -51,5 +51,9 @@ export default function PrintButton({ lang = 'fr' }) {
     await Promise.allSettled([document.fonts.ready, ...Array.from(images, img => img.decode())]);
     window.print();
   }
-  return <button ref={button} className="btn noprint" style={{ float: 'right' }} onClick={print}>⇩ {lang === 'en' ? 'Save as PDF' : 'Enregistrer en PDF'}</button>;
+  return (
+    <button ref={button} className="btn noprint" style={{ float: 'right' }} onClick={print}>
+      ⇩ {lang === 'en' ? 'Save as PDF' : 'Enregistrer en PDF'}
+    </button>
+  );
 }

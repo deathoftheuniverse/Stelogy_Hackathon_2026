@@ -10,6 +10,13 @@ Prerequisite: **Node.js 22.5+** (built-in SQLite).
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+Check formatting in `components/` or format those files:
+```
+npm run format:check:components
+npm run format:components
+```
+
 **Demo:** all accounts (employees and `hr@gmail.com`) use the shared password `12345` (the `DEMO_PASSWORD` variable; set `DEMO_PASSWORD=` to an empty value for a production installation). On the first startup, previously generated passwords are replaced once with this shared password.
 
 Production installation: in the host terminal, set an account password (`--random` to generate one, `--stdin` to enter one):

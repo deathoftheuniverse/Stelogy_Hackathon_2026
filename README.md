@@ -10,6 +10,13 @@ Prérequis : **Node.js 22.5+** (SQLite intégré à Node).
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+Vérifier le formatage des composants (`components/`) ou les reformater :
+```
+npm run format:check:components
+npm run format:components
+```
+
 **Démo :** tous les comptes (employés et `hr@gmail.com`) se connectent avec le mot de passe commun `12345` (variable `DEMO_PASSWORD` ; `DEMO_PASSWORD=` vide pour une vraie installation). Au premier démarrage, les mots de passe générés auparavant sont remplacés une fois par ce mot de passe commun.
 
 Installation réelle : dans le terminal de l’hôte, définir le mot de passe d’un compte (`--random` pour en générer un, `--stdin` pour le saisir) :

@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "format:components": "prettier --write \"components/**/*.js\"",
+    "format:check:components": "prettier --check \"components/**/*.js\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -16,5 +18,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
   }
 }
