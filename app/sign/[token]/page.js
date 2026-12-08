@@ -1,4 +1,5 @@
-import { db, sha256, getDossier } from '@/lib/db';
+import { db, sha256, getDossier, getUser, getSetting } from '@/lib/db';
+import FirstConnection from '@/components/FirstConnection';
 import DataView from '@/components/DataView';
 import SignBox from '@/components/SignBox';
 import DocHead from '@/components/DocHead';
@@ -18,6 +19,11 @@ export default async function SignPage({ params }) {
   if (!step || step.status !== 'invited') return wrap(<div className="error-box">{L('Ce lien n’est plus valide (déjà utilisé, révoqué ou inconnu).', 'This link is no longer valid (already used, revoked or unknown).')}</div>);
   if (new Date(step.token_expires) < new Date()) return wrap(<div className="error-box">{L('Ce lien a expiré. Demandez un nouvel envoi aux RH.', 'This link has expired. Ask HR to send a new one.')}</div>);
   const d = getDossier(step.dossier_id);
+  // Signataire disposant d'un compte jamais utilisé : « Première connexion » avant la signature.
+  const user = getUser(step.user_id);
+  if (user && !getSetting('activated:' + user.id)) return wrap(
+    <FirstConnection lang={lang} token={token} name={step.signer_name || user.name} email={user.email} title={d.frozen.title} role={step.role} />
+  );
   return wrap(
     <>
       <h1>{d.frozen.title}</h1>

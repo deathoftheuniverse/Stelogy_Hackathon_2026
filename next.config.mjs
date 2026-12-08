@@ -5,7 +5,8 @@ const localAddresses = Object.values(networkInterfaces()).flat()
   .map(address => address.address);
 
 export default {
-  allowedDevOrigins: [hostname().toLowerCase(), ...localAddresses],
+  // *.trycloudflare.com : tunnel public temporaire (scripts/tunnel.ps1).
+  allowedDevOrigins: [hostname().toLowerCase(), ...localAddresses, '*.trycloudflare.com'],
   serverExternalPackages: ['mammoth', 'nodemailer'],
   experimental: { serverActions: { bodySizeLimit: '12mb' } },
 };
