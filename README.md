@@ -1,5 +1,7 @@
 # Stelogy — HR Workspace (Hackathon Stelogy'26)
 
+[English README](./README_en.md)
+
 Plateforme interne : import de formulaires RH Word → proposition de formulaire web par IA → vérification et publication par les RH → saisie → validation → signatures séquentielles, une invitation à la fois, dans l’ordre des étapes (sans DocuSign) → historique et export PDF.
 
 ## Lancer
