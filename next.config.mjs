@@ -1,6 +1,7 @@
 import { hostname, networkInterfaces } from 'node:os';
 
-const localAddresses = Object.values(networkInterfaces()).flat()
+const localAddresses = Object.values(networkInterfaces())
+  .flat()
   .filter(address => address && !address.internal && address.family === 'IPv4')
   .map(address => address.address);
 

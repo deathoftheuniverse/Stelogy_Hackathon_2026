@@ -3,7 +3,7 @@ services:
     build: .
     image: stelogy-hr
     ports:
-      - "${PORT:-3000}:3000"
+      - '${PORT:-3000}:3000'
     env_file:
       - path: .env.docker
         required: false
@@ -11,18 +11,18 @@ services:
       DB_PATH: /data/stelogy.db
       TEMPLATES_DIR: /data/templates
     volumes:
-      - stelogy-data:/data          # base SQLite + sauvegardes JSON des modèles
+      - stelogy-data:/data # base SQLite + sauvegardes JSON des modèles
     extra_hosts:
-      - "host.docker.internal:host-gateway"   # Ollama lancé sur la machine hôte
+      - 'host.docker.internal:host-gateway' # Ollama lancé sur la machine hôte
     restart: unless-stopped
 
   # Facultatif : docker compose --profile ollama up -d
   # Puis Paramètres → Ollama, URL http://ollama:11434/v1
   ollama:
     image: ollama/ollama
-    profiles: ["ollama"]
+    profiles: ['ollama']
     ports:
-      - "11434:11434"
+      - '11434:11434'
     volumes:
       - ollama-models:/root/.ollama
     restart: unless-stopped
